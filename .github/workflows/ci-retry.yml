@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CI Runner Retry
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry-unacquired:
+    name: Retry Unacquired macOS Runner
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 5
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Re-queue jobs dropped before runner acquisition
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$RUN_ID" =~ ^[0-9]+$ ]] || [[ ! "$RUN_ATTEMPT" =~ ^[0-9]+$ ]]; then
+            echo "Error: Invalid numeric RUN_ID or RUN_ATTEMPT." >&2
+            exit 1
+          fi
+
+          if [[ "$RUN_EVENT" == "push" && "$HEAD_BRANCH" == "main" ]]; then
+            LATEST_MAIN_SHA="$(gh api "repos/$GH_REPO/commits/refs/heads/main" --jq '.sha' || true)"
+            if [[ -n "$LATEST_MAIN_SHA" && "$LATEST_MAIN_SHA" != "$HEAD_SHA" ]]; then
+              echo "Skipping retry for $HEAD_SHA because main has moved on to $LATEST_MAIN_SHA."
+              exit 0
+            fi
+          fi
+
+          JOBS_JSON="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs")"
+
+          EXECUTED_FAILURES="$(printf '%s' "$JOBS_JSON" | jq '[.jobs[] | select(.conclusion == "failure")] | length')"
+          if [[ "$EXECUTED_FAILURES" -gt 0 ]]; then
+            echo "At least one job executed and failed ($EXECUTED_FAILURES); not retrying real build/test failure."
+            exit 0
+          fi
+
+          mapfile -t UNACQUIRED_JOB_IDS < <(
+            printf '%s' "$JOBS_JSON" | jq -r '
+              .jobs[]
+              | select(
+                  .conclusion == "cancelled"
+                  and (.runner_id == 0 or .runner_id == null)
+                  and (((.steps // []) | length) == 0)
+                )
+              | .id
+            '
+          )
+
+          if [[ "${#UNACQUIRED_JOB_IDS[@]}" -eq 0 ]]; then
+            echo "No unacquired hosted-runner jobs detected; nothing to retry."
+            exit 0
+          fi
+
+          echo "Detected ${#UNACQUIRED_JOB_IDS[@]} unacquired macOS arm64 job(s) on attempt $RUN_ATTEMPT; waiting 30s before re-queuing..."
+          sleep 30
+
+          if [[ "${#UNACQUIRED_JOB_IDS[@]}" -eq 1 ]]; then
+            JOB_ID="${UNACQUIRED_JOB_IDS[0]}"
+            echo "Re-queuing unacquired job $JOB_ID in run $RUN_ID..."
+            gh api --method POST "repos/$GH_REPO/actions/jobs/$JOB_ID/rerun"
+          else
+            echo "Re-queuing run $RUN_ID (${#UNACQUIRED_JOB_IDS[@]} unacquired jobs)..."
+            gh api --method POST "repos/$GH_REPO/actions/runs/$RUN_ID/rerun"
+          fi
