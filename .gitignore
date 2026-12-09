@@ -1,0 +1,40 @@
+# Swift Package Manager & Xcode build artifacts
+/.build/
+/build/
+.swiftpm/
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+Package.resolved
+
+# macOS Finder, Spotlight & extended-attribute sidecars
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+
+# Local runtime configuration, pairing identity, HomeKit state, sockets, locks, logs & secrets
+config.json
+identity.json
+homekit-state.json
+runtime-state.json
+hvac-runtime.json
+*.bak
+*.quarantine*
+*.sock
+*.lock
+*.log
+*.log.*
+*.p12
+*.pem
+*.key
+.env
+.env.*
+
+# Private internal specifications (never publish)
+/SPEC.md
+/SPEC_*.md
+/SECURITY_SAFETY_SPEC.md

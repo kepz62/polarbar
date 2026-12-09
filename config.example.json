@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "language": "system",
+  "temperatureUnit": "celsius",
+  "showTempsInMenuBar": true,
+  "pollingIntervalSeconds": 15,
+  "alwaysShowInDock": false,
+  "verboseWireLogging": false,
+  "units": [
+    {
+      "id": "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "name": "Living Room",
+      "host": "192.0.2.50",
+      "port": 51443,
+      "scheme": "https",
+      "airconId": "",
+      "timezone": "UTC",
+      "outdoorGroupID": "standalone",
+      "connectorID": "local-rac"
+    }
+  ]
+}
