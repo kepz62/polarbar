@@ -1,4 +1,4 @@
 /* Localized app metadata (German) */
 "CFBundleDisplayName" = "PolarBar";
 "CFBundleName" = "PolarBar";
-"NSLocalNetworkUsageDescription" = "PolarBar kommuniziert im lokalen WLAN direkt mit kompatiblen Split-Klimageräten und stellt optional eine lokale, nichtkommerzielle HomeKit-Bridge bereit.";
+"NSLocalNetworkUsageDescription" = "PolarBar kommuniziert im lokalen WLAN direkt mit kompatiblen Split-Klimageräten und startet optional eine lokale, unzertifizierte HomeKit-Bridge.";

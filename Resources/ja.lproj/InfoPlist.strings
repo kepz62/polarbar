@@ -1,4 +1,4 @@
 /* Localized app metadata (Japanese) */
 "CFBundleDisplayName" = "PolarBar";
 "CFBundleName" = "PolarBar";
-"NSLocalNetworkUsageDescription" = "PolarBarは、ローカルWi-Fi上の対応スプリットエアコンと直接通信し、オプションで非商用のローカルHomeKitブリッジをホストします。";
+"NSLocalNetworkUsageDescription" = "PolarBarはローカルWi-Fi上の対応エアコンと直接通信し、オプションで非認証のローカルHomeKitブリッジを起動します。";

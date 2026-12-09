@@ -91,10 +91,10 @@ public enum CLIArgumentParser {
       polarbar --help | -h | --version | -V
 
     DISCLAIMER:
-      Independent open-source hobby project; NOT affiliated with or endorsed by
-      Mitsubishi Heavy Industries, Ltd. or Apple Inc. Provided strictly "AS IS"
-      WITHOUT WARRANTY OF ANY KIND. Controlling physical HVAC appliances carries
-      inherent hardware, electrical, fire, and property risks. Use entirely at
+      Vibe-coded (AI-assisted) personal open-source hobby project (0.9.0, pre-1.0).
+      NOT affiliated with or endorsed by Mitsubishi Heavy Industries, Ltd. or
+      Apple Inc. Provided "AS IS" without warranty. Controlling physical HVAC
+      equipment carries hardware, electrical, fire, and property risks. Use at
       your own risk.
     """
 

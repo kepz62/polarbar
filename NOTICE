@@ -1,70 +1,68 @@
-PolarBar — Native macOS Menu Bar Controller, HomeKit Bridge & CLI for Split-AC Systems
+PolarBar: macOS Menu Bar Controller, Local HomeKit Bridge & CLI for Split-AC Systems
 Copyright 2026 kepz62 and PolarBar Contributors
 
-This product includes clean-room Swift software developed by kepz62 and PolarBar Contributors
-and licensed under the Apache License, Version 2.0 (see LICENSE). Pursuant to
+This product includes clean-room Swift software developed by kepz62 and PolarBar
+Contributors under the Apache License, Version 2.0 (see LICENSE). Pursuant to
 Section 4(d) of the Apache License, Version 2.0, any redistribution of this Work
 or Derivative Works in Source or Object form must retain a readable copy of the
 notices in this file.
 
 ================================================================================
-1. TRADEMARK & NON-AFFILIATION NOTICE
+1. TRADEMARK & NON-AFFILIATION
 ================================================================================
 
-PolarBar is an independent, non-commercial, personal open-source hobby project.
+PolarBar is an independent, non-commercial, vibe-coded (AI-assisted) personal
+open-source hobby project (`0.9.0`, pre-1.0).
 
 - PolarBar is NOT affiliated with, endorsed by, authorized by, certified by,
   supported by, or sponsored by Mitsubishi Heavy Industries, Ltd., Mitsubishi
   Heavy Industries Thermal Systems, Ltd., or any of their subsidiaries or
-  affiliates. Any references in documentation to hardware model numbers or
-  Wi-Fi adapter identifiers (such as WF-RAC, SRK-ZS, or SCM-ZS) are nominative
-  fair-use references strictly for the purpose of describing hardware
-  interoperability. All product and company names are trademarks or registered
-  trademarks of their respective holders.
+  affiliates. References to hardware model numbers or Wi-Fi adapter names
+  (such as WF-RAC, SRK-ZS, or SCM-ZS) are nominative fair-use descriptions of
+  hardware interoperability only. All product and company names are trademarks or
+  registered trademarks of their respective holders.
 
 - PolarBar's optional local HomeKit Accessory Protocol (HAP-IP) bridge is an
   independent, non-commercial, uncertified personal hobby implementation built
-  from publicly available non-commercial protocol specifications. It has NOT
-  been reviewed, certified, or licensed under Apple's MFi program and is NOT
-  affiliated with, endorsed by, or sponsored by Apple Inc. "Apple", "macOS",
-  "Apple Home", and "HomeKit" are trademarks of Apple Inc., registered in the
-  U.S. and other countries and regions.
+  from public non-commercial specifications. It is NOT MFi-certified, reviewed,
+  or licensed by Apple Inc., and is NOT affiliated with or endorsed by Apple Inc.
+  "Apple", "macOS", "Apple Home", and "HomeKit" are trademarks of Apple Inc.,
+  registered in the U.S. and other countries and regions.
 
 ================================================================================
-2. INTEROPERABILITY & COMMUNITY PROTOCOL ACKNOWLEDGMENT
+2. INTEROPERABILITY & AI-ASSISTED DEVELOPMENT
 ================================================================================
 
-PolarBar contains zero proprietary SDK code, zero decompiled firmware binaries,
-and zero third-party source code dependencies; it builds exclusively against
-Apple's standard macOS system frameworks (SwiftUI, AppKit, Network, Security,
-CryptoKit, CoreImage, and IOKit).
+PolarBar was created as a vibe-coded (AI-assisted) personal hobby project
+without commercial backing or formal verification. It contains zero proprietary
+SDKs, zero decompiled firmware, and zero third-party Swift package dependencies,
+building only against Apple's standard macOS frameworks (SwiftUI, AppKit,
+Network, Security, CryptoKit, CoreImage, and IOKit).
 
-The clean-room `LocalRACConnector` protocol implementation acknowledges prior
-public-domain and open-source interoperability documentation published by the
-smart-home community describing the local LAN JSON/Base64 `airconStat` wire
-format and CRC-16/CCITT-FALSE framing used by compatible room air-conditioning
-Wi-Fi modules.
+The clean-room `LocalRACConnector` implementation relies on public community
+interoperability documentation describing the local-LAN JSON/Base64 `airconStat`
+wire format and CRC-16/CCITT-FALSE framing used by compatible AC Wi-Fi modules.
 
 ================================================================================
-3. PHYSICAL HVAC, ELECTRICAL & PROPERTY RISK WARNING — COMPLETE ASSUMPTION OF RISK
+3. PHYSICAL HVAC, ELECTRICAL & PROPERTY RISK WARNING
 ================================================================================
 
-THIS SOFTWARE INTERACTS DIRECTLY WITH PHYSICAL HEATING, VENTILATION, AIR
-CONDITIONING (HVAC), HIGH-VOLTAGE COMPRESSOR, REFRIGERANT, AND ELECTRICAL
-APPLIANCES OVER YOUR LOCAL NETWORK.
+THIS SOFTWARE DIRECTLY CONTROLS PHYSICAL HEATING, VENTILATION, AIR CONDITIONING
+(HVAC), HIGH-VOLTAGE COMPRESSOR, REFRIGERANT, AND ELECTRICAL EQUIPMENT OVER YOUR
+LOCAL NETWORK.
 
-OPERATING PHYSICAL APPLIANCES WITH UNOFFICIAL THIRD-PARTY SOFTWARE CARRIES
-SIGNIFICANT INHERENT RISKS, INCLUDING BUT NOT LIMITED TO:
-  - Unexpected power-on, power-off, mode changes, or temperature excursions;
-  - Compressor short-cycling, reversing-valve stress, coil icing, overheating,
-    condensate overflow, water damage, or permanent mechanical/electronic damage;
-  - Voiding of manufacturer, installer, or extended equipment warranties;
-  - Unintended energy consumption or utility charges;
-  - Electrical faults, fire hazards, property damage, or risk to human, pet, or
-    plant health and safety in unattended or climate-sensitive spaces.
+USING UNOFFICIAL, AI-ASSISTED HOBBY SOFTWARE TO OPERATE PHYSICAL APPLIANCES
+CARRIES SIGNIFICANT RISKS, INCLUDING:
+  - Unexpected power-on, power-off, mode switches, or temperature changes;
+  - Compressor short-cycling, reversing-valve wear, coil icing, overheating,
+    condensate overflow, water leaks, or permanent mechanical/electronic damage;
+  - Voiding manufacturer, installer, or extended equipment warranties;
+  - Unintended power consumption and utility charges;
+  - Electrical faults, fire hazards, property damage, or harm to people, pets,
+    or plants in unattended or climate-sensitive rooms.
 
 NEVER RELY ON POLARBAR FOR LIFE-SAFETY, MEDICAL, SERVER-ROOM, ANIMAL-WELFARE,
-FREEZE-PROTECTION, OR MISSION-CRITICAL CLIMATE CONTROL.
+UNATTENDED FREEZE PROTECTION, OR MISSION-CRITICAL CLIMATE CONTROL.
 
 ================================================================================
 4. NO WARRANTY & COMPLETE RELEASE OF LIABILITY
@@ -73,15 +71,13 @@ FREEZE-PROTECTION, OR MISSION-CRITICAL CLIMATE CONTROL.
 IN ADDITION TO SECTIONS 7 AND 8 OF THE APACHE LICENSE, VERSION 2.0:
 
 THE SOFTWARE IS PROVIDED STRICTLY "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY,
-REPRESENTATION, SUPPORT COMMITMENT, OR GUARANTEE OF SAFETY, RELIABILITY, OR
-FITNESS FOR ANY PURPOSE.
+SUPPORT, OR GUARANTEE OF SAFETY, RELIABILITY, OR FITNESS FOR ANY PURPOSE.
 
-BY DOWNLOADING, COMPILING, INSTALLING, CONFIGURING, OR RUNNING POLARBAR, YOU
-ACKNOWLEDGE AND AGREE THAT YOU DO SO ENTIRELY AT YOUR OWN RISK AND ASSUME FULL
-AND SOLE RESPONSIBILITY FOR ALL CONSEQUENCES. TO THE MAXIMUM EXTENT PERMITTED
-BY APPLICABLE LAW, NEITHER KEPZ62, ANY POLARBAR CONTRIBUTORS, NOR ANY HARDWARE
-MANUFACTURER (INCLUDING MITSUBISHI HEAVY INDUSTRIES, LTD. AND ITS AFFILIATES)
-SHALL BE HELD LIABLE OR ACCOUNTABLE UNDER ANY LEGAL THEORY FOR ANY DIRECT,
-INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES, EQUIPMENT
-FAILURE, WARRANTY LOSS, PROPERTY DAMAGE, OR PERSONAL INJURY ARISING OUT OF OR
-IN CONNECTION WITH THE USE OR INABILITY TO USE THIS SOFTWARE.
+BY DOWNLOADING, BUILDING, INSTALLING, OR RUNNING POLARBAR, YOU DO SO STRICTLY
+AT YOUR OWN RISK AND ASSUME ALL RESPONSIBILITY FOR ANY OUTCOME. TO THE MAXIMUM
+EXTENT PERMITTED BY LAW, NEITHER KEPZ62, ANY POLARBAR CONTRIBUTORS, NOR ANY
+HARDWARE MANUFACTURER (INCLUDING MITSUBISHI HEAVY INDUSTRIES, LTD. AND ITS
+AFFILIATES) SHALL BE LIABLE UNDER ANY LEGAL THEORY FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES, HARDWARE FAILURE,
+WARRANTY LOSS, PROPERTY DAMAGE, OR PERSONAL INJURY ARISING FROM THE USE OR
+INABILITY TO USE THIS SOFTWARE.
