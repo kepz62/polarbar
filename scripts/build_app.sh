@@ -15,6 +15,11 @@
 set -euo pipefail
 export COPYFILE_DISABLE=1
 
+if [[ "$(uname -m)" != "arm64" ]]; then
+    echo "Error: PolarBar targets Apple Silicon (arm64) only." >&2
+    exit 1
+fi
+
 BUILD_CONFIG="release"
 for arg in "$@"; do
     case "$arg" in
@@ -49,14 +54,9 @@ echo "Building PolarBarApp and polarbar ($BUILD_CONFIG)..."
 BIN_DIR=""
 if [[ "$BUILD_CONFIG" == "release" ]]; then
     PREFIX_MAP_FLAGS=(-Xswiftc -debug-prefix-map -Xswiftc "$REPO_ROOT=." -Xswiftc -debug-prefix-map -Xswiftc "$HOME=~")
-    if swift build -c release --arch arm64 --arch x86_64 "${PREFIX_MAP_FLAGS[@]}" 2>/dev/null; then
-        BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
-        echo "Built Universal (arm64 + x86_64) release binaries."
-    else
-        swift build -c release "${PREFIX_MAP_FLAGS[@]}"
-        BIN_DIR="$(swift build -c release --show-bin-path)"
-        echo "Built host-architecture release binaries."
-    fi
+    swift build -c release "${PREFIX_MAP_FLAGS[@]}"
+    BIN_DIR="$(swift build -c release --show-bin-path)"
+    echo "Built Apple Silicon (arm64) release binaries."
 else
     swift build -c debug
     BIN_DIR="$(swift build -c debug --show-bin-path)"

@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build-and-test:
     name: macOS Swift Build, Test & Bundle Verification
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 20
     steps:
       - name: Checkout repository
@@ -38,6 +38,8 @@ jobs:
         run: |
           ./scripts/build_app.sh
           codesign --verify --strict --verbose=2 "build/PolarBar.app"
+          test "$(lipo -archs "build/PolarBar.app/Contents/MacOS/PolarBarApp")" = "arm64"
+          test "$(lipo -archs "build/PolarBar.app/Contents/MacOS/polarbar")" = "arm64"
           "build/PolarBar.app/Contents/MacOS/polarbar" --version
           "build/PolarBar.app/Contents/MacOS/polarbar" --help
           if nm -ap "build/PolarBar.app/Contents/MacOS/PolarBarApp" "build/PolarBar.app/Contents/MacOS/polarbar" | grep -q "/Users/"; then

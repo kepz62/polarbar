@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.2
 // SPDX-License-Identifier: Apache-2.0
 
 // ============================================================================
@@ -47,7 +47,7 @@ let usesCLTTestingPlugin = activeDeveloperDir.hasPrefix(cltRoot)
 let package = Package(
     name: "PolarBar",
     platforms: [
-        .macOS(.v14)
+        .macOS(.v26)
     ],
     products: [
         .library(

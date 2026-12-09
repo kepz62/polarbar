@@ -9,7 +9,7 @@ labels: ["bug"]
 
 ## Environment
 - **PolarBar Version:** `0.9.0`
-- **macOS Version & Arch:** (e.g. macOS 15.2, `arm64` / `x86_64`)
+- **macOS Version & Chip:** (e.g. macOS 26.4, Apple Silicon `arm64`)
 - **Build Mode:** Release (`./scripts/build_app.sh`) / Debug (`./scripts/build_app.sh --debug`)
 - **AC Model & Wi-Fi Firmware:** (e.g. `SRK25ZS-W`, `WF-RAC` `025`, `standalone` vs. Multi-Split)
 

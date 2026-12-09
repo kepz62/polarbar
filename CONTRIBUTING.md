@@ -14,11 +14,11 @@ Thanks for helping improve **PolarBar**.
 2. **Zero real personal or network data.**
    - Strip real LAN IPs, MACs / `airconId`s, `operatorId`s, `deviceId`s, HomeKit PINs, and `/Users/<name>` paths from issues, logs, and PRs.
    - Use **RFC 5737 TEST-NET** IPs (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`) and synthetic hex IDs (`aabbccddeeff`) in tests and examples.
-3. **Keep zero external Swift package dependencies.** Build only against Apple's macOS 14+ system frameworks (`SwiftUI`, `AppKit`, `Network`, `Security`, `CryptoKit`, `CoreImage`, `IOKit`).
+3. **Keep zero external Swift package dependencies.** Build only against Apple's macOS 26+ system frameworks on Apple Silicon (`arm64`: `SwiftUI`, `AppKit`, `Network`, `Security`, `CryptoKit`, `CoreImage`, `IOKit`).
 
 ## Verification Gates
 
-Run all four checks on macOS 14+ before opening a PR:
+Run all four checks on an Apple Silicon Mac running macOS 26+ before opening a PR:
 
 ```bash
 swift build                      # Debug build

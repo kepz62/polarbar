@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/Platform-macOS_14%2B-0284C7" alt="Platform: macOS 14+">
+  <img src="https://img.shields.io/badge/Platform-macOS_26%2B_(Apple_Silicon)-0284C7" alt="Platform: macOS 26+ (Apple Silicon)">
   <img src="https://img.shields.io/badge/Swift-Zero_External_Dependencies-F05138" alt="Swift: Zero External Dependencies">
 </p>
 
@@ -25,7 +25,7 @@
 
 ## Overview
 
-**PolarBar** (`PolarBar.app` + bundled `polarbar` CLI) gives macOS 14 Sonoma and newer direct, cloud-free local LAN control over compatible split air conditioners:
+**PolarBar** (`PolarBar.app` + bundled `polarbar` CLI) gives Apple Silicon Macs running macOS 26 Tahoe and newer direct, cloud-free local LAN control over compatible split air conditioners:
 
 - **Local LAN Only, Zero External Packages:** Talks directly to indoor units over local Wi-Fi (HTTPS with Trust-On-First-Use SHA-256 certificate pinning and automatic TLS 1.2 / 1.3 fallback). No cloud accounts, no tracking, and zero third-party Swift packages.
 - **Native Menu Bar & Desktop Window:** Notch-safe menu bar item showing live room temperatures, a 412 pt quick-control popover, a right-click menu, and an adaptive window for 1, 2, or more units.
@@ -75,8 +75,8 @@ Each connector reports supported modes, fan speeds, vertical/horizontal vanes, 3
 
 ### Requirements
 
-- **macOS 14.0 (Sonoma)** or newer (`arm64` or `x86_64`)
-- **Xcode 16+** or **Xcode Command Line Tools** (`xcode-select --install`, Swift 6+)
+- **macOS 26.0 (Tahoe)** or newer on **Apple Silicon (`arm64`)**
+- **Xcode 26+** or **Xcode Command Line Tools** (`xcode-select --install`, Swift 6.2+)
 
 ### 1. Build `PolarBar.app` (Zero-Log Release)
 
