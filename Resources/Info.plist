@@ -43,7 +43,7 @@
     <key>NSHumanReadableCopyright</key>
     <string>Copyright © 2026 kepz62 and PolarBar Contributors. Apache-2.0. Independent hobby project; not affiliated with Mitsubishi Heavy Industries or Apple Inc.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>PolarBar talks to compatible split air conditioners on your local Wi-Fi and optionally runs a local, uncertified HomeKit bridge.</string>
+    <string>PolarBar connects directly to compatible split air conditioners on your local network and can optionally run a local HomeKit bridge.</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_beaver._tcp</string>

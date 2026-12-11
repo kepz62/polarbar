@@ -1,4 +1,4 @@
 /* Localized app metadata (English) */
 "CFBundleDisplayName" = "PolarBar";
 "CFBundleName" = "PolarBar";
-"NSLocalNetworkUsageDescription" = "PolarBar talks to compatible split air conditioners on your local Wi-Fi and optionally runs a local, uncertified HomeKit bridge.";
+"NSLocalNetworkUsageDescription" = "PolarBar connects directly to compatible split air conditioners on your local network and can optionally run a local HomeKit bridge.";

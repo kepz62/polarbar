@@ -95,13 +95,13 @@ struct MenuBarRightClickMenuTests {
             .action(title: "Jetzt aktualisieren", action: .refreshAll, keyEquivalent: "", isDestructive: false),
             .separator,
             .submenu(title: "Menüleisten-Anzeige", children: [
-                .toggle(title: "Smart (Nur wenn aktiv)", isOn: true, action: .setMenuBarStyle(.smart)),
-                .toggle(title: "Raum-Stapel (2-zeilig)", isOn: false, action: .setMenuBarStyle(.roomStack)),
-                .toggle(title: "Kompakt-Zähler", isOn: false, action: .setMenuBarStyle(.compactCount)),
+                .toggle(title: "Smart (nur wenn aktiv)", isOn: true, action: .setMenuBarStyle(.smart)),
+                .toggle(title: "Raumliste (2-zeilig)", isOn: false, action: .setMenuBarStyle(.roomStack)),
+                .toggle(title: "Anzahl aktiver Geräte", isOn: false, action: .setMenuBarStyle(.compactCount)),
                 .toggle(title: "Nur Symbol", isOn: false, action: .setMenuBarStyle(.iconOnly))
             ]),
             .toggle(title: "Immer im Dock anzeigen", isOn: false, action: .toggleAlwaysShowInDock),
-            .submenu(title: "Abfrageintervall", children: [
+            .submenu(title: "Aktualisierungsintervall", children: [
                 .toggle(title: "Alle 10 Sekunden", isOn: false, action: .setPollingInterval(10)),
                 .toggle(title: "Alle 15 Sekunden", isOn: true, action: .setPollingInterval(15)),
                 .toggle(title: "Alle 30 Sekunden", isOn: false, action: .setPollingInterval(30))
@@ -110,13 +110,13 @@ struct MenuBarRightClickMenuTests {
                 .toggle(title: "Deutsch", isOn: true, action: .setLanguage(.de)),
                 .toggle(title: "English", isOn: false, action: .setLanguage(.en)),
                 .toggle(title: "日本語", isOn: false, action: .setLanguage(.ja)),
-                .toggle(title: "System", isOn: false, action: .setLanguage(.system))
+                .toggle(title: "Systemstandard", isOn: false, action: .setLanguage(.system))
             ]),
             .separator,
             .action(title: "Hauptfenster öffnen", action: .openDashboard, keyEquivalent: "", isDestructive: false),
             .action(title: "Einstellungen…", action: .openSettings, keyEquivalent: ",", isDestructive: false),
-            .action(title: "Diagnose-Konsole…", action: .openDiagnostics, keyEquivalent: "", isDestructive: false),
-            .action(title: "Konfigurationsdatei (config.json) öffnen", action: .openConfigFile, keyEquivalent: "", isDestructive: false),
+            .action(title: "Diagnosekonsole…", action: .openDiagnostics, keyEquivalent: "", isDestructive: false),
+            .action(title: "Konfigurationsdatei öffnen (config.json)", action: .openConfigFile, keyEquivalent: "", isDestructive: false),
             .separator,
             .action(title: "PolarBar beenden", action: .quitApp, keyEquivalent: "q", isDestructive: true)
         ])
@@ -145,13 +145,13 @@ struct MenuBarRightClickMenuTests {
             .action(title: "All Off…", action: .turnAllOff(requiresConfirmation: true), keyEquivalent: "", isDestructive: false),
             .separator,
             .submenu(title: "Menu Bar Display", children: [
-                .toggle(title: "Smart (Active Only)", isOn: false, action: .setMenuBarStyle(.smart)),
+                .toggle(title: "Smart (When Active)", isOn: false, action: .setMenuBarStyle(.smart)),
                 .toggle(title: "Room Stack (2-Line)", isOn: false, action: .setMenuBarStyle(.roomStack)),
-                .toggle(title: "Compact Counter", isOn: false, action: .setMenuBarStyle(.compactCount)),
+                .toggle(title: "Active Count", isOn: false, action: .setMenuBarStyle(.compactCount)),
                 .toggle(title: "Icon Only", isOn: true, action: .setMenuBarStyle(.iconOnly))
             ]),
-            .toggle(title: "Always show in Dock", isOn: true, action: .toggleAlwaysShowInDock),
-            .submenu(title: "Polling Interval", children: [
+            .toggle(title: "Always Show in Dock", isOn: true, action: .toggleAlwaysShowInDock),
+            .submenu(title: "Refresh Interval", children: [
                 .toggle(title: "Every 10 seconds", isOn: false, action: .setPollingInterval(10)),
                 .toggle(title: "Every 15 seconds", isOn: false, action: .setPollingInterval(15)),
                 .toggle(title: "Every 30 seconds", isOn: true, action: .setPollingInterval(30))
@@ -160,7 +160,7 @@ struct MenuBarRightClickMenuTests {
                 .toggle(title: "Deutsch", isOn: false, action: .setLanguage(.de)),
                 .toggle(title: "English", isOn: true, action: .setLanguage(.en)),
                 .toggle(title: "日本語", isOn: false, action: .setLanguage(.ja)),
-                .toggle(title: "System", isOn: false, action: .setLanguage(.system))
+                .toggle(title: "System Default", isOn: false, action: .setLanguage(.system))
             ]),
             .separator,
             .action(title: "Open Main Window", action: .openDashboard, keyEquivalent: "", isDestructive: false),
@@ -234,12 +234,12 @@ struct MenuBarRightClickMenuTests {
 
         let styleSubmenu = try #require(menu.item(withTitle: "Menüleisten-Anzeige")?.submenu)
         #expect(styleSubmenu.items.count == 4)
-        #expect(styleSubmenu.item(withTitle: "Smart (Nur wenn aktiv)")?.state == .on)
+        #expect(styleSubmenu.item(withTitle: "Smart (nur wenn aktiv)")?.state == .on)
 
         let dockItem = try #require(menu.item(withTitle: "Immer im Dock anzeigen"))
         #expect(dockItem.state == .off)
 
-        let pollSubmenu = try #require(menu.item(withTitle: "Abfrageintervall")?.submenu)
+        let pollSubmenu = try #require(menu.item(withTitle: "Aktualisierungsintervall")?.submenu)
         #expect(pollSubmenu.items.count == 3)
         #expect(pollSubmenu.item(withTitle: "Alle 15 Sekunden")?.state == .on)
 
@@ -264,7 +264,7 @@ struct MenuBarRightClickMenuTests {
             _ = target.perform(action, with: item)
         }
 
-        let stackStyleItem = try #require(styleSubmenu.item(withTitle: "Raum-Stapel (2-zeilig)"))
+        let stackStyleItem = try #require(styleSubmenu.item(withTitle: "Raumliste (2-zeilig)"))
         try invokeItem(stackStyleItem)
         #expect(model.menuBarStyle == .roomStack)
 
@@ -284,7 +284,7 @@ struct MenuBarRightClickMenuTests {
         #expect(model.language == .en)
 
         let dashboardItem = try #require(menu.item(withTitle: "Hauptfenster öffnen"))
-        let diagnosticsItem = try #require(menu.item(withTitle: "Diagnose-Konsole…"))
+        let diagnosticsItem = try #require(menu.item(withTitle: "Diagnosekonsole…"))
         try invokeItem(dashboardItem)
         try invokeItem(settingsItem)
         try invokeItem(diagnosticsItem)
