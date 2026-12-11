@@ -51,6 +51,7 @@
 "status.setpoint_reached" = "Zieltemperatur erreicht";
 "status.compressor_protection" = "Verdichterschutz ~%d s";
 "status.heating_warmstart" = "Vorheizen / Warmstart";
+"status.defrost" = "Abtaubetrieb";
 "status.self_clean_drying" = "Selbstreinigung (Trocknung)";
 "status.standby" = "Standby";
 "status.mode_conflict_standby" = "Modus-Konflikt / Standby (%@)";
@@ -241,7 +242,12 @@
 "hint.substate.active_fan" = "Innenlüfter wälzt Raumluft um, ohne zu heizen oder zu kühlen.";
 "hint.substate.setpoint_reached" = "Raumtemperatur erreicht; Verdichter pausiert bis wieder Bedarf besteht.";
 "hint.substate.compressor_protection" = "Verdichterschutz (~180 s Druckausgleich nach Stopp): noch ca. %d s.";
-"hint.substate.heating_warmstart" = "Warmstart: Lüfter wartet, bis der Wärmetauscher warm ist (Kaltluftschutz).";
+"hint.substate.heating_warmstart" = "Vorheizen (Kaltluftschutz): Innenlüfter wartet ca. 2–5 Min., bis das Register warm ist (RUN-LED kann dabei langsam blinken).";
+"hint.substate.defrost" = "Abtaubetrieb: Außeneinheit taut Eis ab (ca. 5–15 Min.); Lüfter pausiert und die RUN-LED kann langsam blinken.";
+"behavior.heating_warmstart" = "Lüfter wartet kurz, bis der Wärmetauscher warm ist.";
+"behavior.defrost" = "Außeneinheit taut ab – Heizung pausiert kurz.";
+"behavior.compressor_protection" = "Druckausgleich nach Stopp – startet gleich automatisch.";
+"behavior.self_clean_drying" = "Gebläse trocknet das Register leise nach.";
 "hint.substate.standby" = "Gerät ist eingeschaltet und wartet auf den nächsten Regelzyklus.";
 "hint.substate.mode_conflict" = "Multi-Split-Konflikt (%@): Ein anderes Gerät an derselben Außeneinheit nutzt einen anderen Kältemodus.";
 "hint.substate.hardware_fault" = "Gerätefehler %@ gemeldet. Bitte Fehlercode im Handbuch prüfen.";

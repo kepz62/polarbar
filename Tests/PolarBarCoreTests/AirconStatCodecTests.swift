@@ -50,6 +50,8 @@ struct AirconStatCodecTests {
         #expect(state.vacant == false)
         #expect(state.selfClean == false)
         #expect(state.compressorRunning == false)
+        #expect(state.preheatActive == false)
+        #expect(state.defrostActive == false)
         #expect(state.hasLeftRightVane == true)
         #expect(state.errorCode == nil)
         #expect(state.indoorTemp == 26.0)
@@ -73,6 +75,8 @@ struct AirconStatCodecTests {
         #expect(state.vacant == false)
         #expect(state.selfClean == false)
         #expect(state.compressorRunning == true)
+        #expect(state.preheatActive == false)
+        #expect(state.defrostActive == false)
         #expect(state.hasLeftRightVane == true)
         #expect(state.errorCode == nil)
         #expect(state.indoorTemp == 27.0)
@@ -166,6 +170,86 @@ struct AirconStatCodecTests {
         #expect(throws: AirconStatCodecError.truncatedFrame) {
             try AirconStatCodec.decode(base64: Data([1, 2, 3]).base64EncodedString())
         }
+    }
+
+    @Test("Decodes distinct MCU preheat (c[8] & 0x01) and defrost (c[9] & 0x01) bits only when powered ON in heating/auto")
+    func decodePreheatAndDefrostBits() throws {
+        let baseState = ACState(
+            power: true,
+            mode: .heat,
+            presetTemp: 26.0,
+            airFlow: .auto,
+            windUD: 2,
+            windLR: 3,
+            coolHotJudge: true,
+            modelNrRaw: 1,
+            modelNr: 1
+        )
+        let noSegments: [UInt8] = [1, 255, 255, 255, 255]
+
+        func make58ByteFrame(
+            for s: ACState,
+            setPreheatBit: Bool,
+            setDefrostBit: Bool,
+            setCompressorBit: Bool
+        ) -> String {
+            var rcv = AirconStatCodec.receiveBlock(s)
+            rcv[0] |= 0x80
+            rcv[8] |= setPreheatBit ? 0x81 : 0x80
+            if setDefrostBit {
+                rcv[9] |= 0x01
+            }
+            if setCompressorBit {
+                rcv[9] |= 0x02
+            }
+            let tlv: [UInt8] = [
+                0x03,
+                0x80, 0x20, 0x9B, 0xFF,
+                0x80, 0x10, 0x5C, 0xFF,
+                0x94, 0x10, 0x00, 0x00
+            ]
+            let rcvPart = CRC16.appendingCRC(rcv + tlv)
+            let cmd = CRC16.appendingCRC(AirconStatCodec.commandBlock(s) + noSegments)
+            return Data(cmd + rcvPart).base64EncodedString()
+        }
+
+        let preheatingFrame = make58ByteFrame(for: baseState, setPreheatBit: true, setDefrostBit: false, setCompressorBit: true)
+        let decodedPreheating = try AirconStatCodec.decode(base64: preheatingFrame)
+        #expect(decodedPreheating.power == true)
+        #expect(decodedPreheating.mode == .heat)
+        #expect(decodedPreheating.presetTemp == 26.0)
+        #expect(decodedPreheating.compressorRunning == true)
+        #expect(decodedPreheating.preheatActive == true)
+        #expect(decodedPreheating.defrostActive == false)
+
+        let defrostFrame = make58ByteFrame(for: baseState, setPreheatBit: false, setDefrostBit: true, setCompressorBit: true)
+        let decodedDefrost = try AirconStatCodec.decode(base64: defrostFrame)
+        #expect(decodedDefrost.compressorRunning == true)
+        #expect(decodedDefrost.preheatActive == false)
+        #expect(decodedDefrost.defrostActive == true)
+
+        let steadyHeatingFrame = make58ByteFrame(for: baseState, setPreheatBit: false, setDefrostBit: false, setCompressorBit: true)
+        let decodedSteady = try AirconStatCodec.decode(base64: steadyHeatingFrame)
+        #expect(decodedSteady.compressorRunning == true)
+        #expect(decodedSteady.preheatActive == false)
+        #expect(decodedSteady.defrostActive == false)
+
+        // Never assert preheatActive or defrostActive when powered OFF or in Cooling mode.
+        var offState = baseState
+        offState.power = false
+        let decodedOff = try AirconStatCodec.decode(
+            base64: make58ByteFrame(for: offState, setPreheatBit: true, setDefrostBit: true, setCompressorBit: false)
+        )
+        #expect(decodedOff.preheatActive == false)
+        #expect(decodedOff.defrostActive == false)
+
+        var coolState = baseState
+        coolState.mode = .cool
+        let decodedCool = try AirconStatCodec.decode(
+            base64: make58ByteFrame(for: coolState, setPreheatBit: true, setDefrostBit: true, setCompressorBit: true)
+        )
+        #expect(decodedCool.preheatActive == false)
+        #expect(decodedCool.defrostActive == false)
     }
 
     private func verify50ByteFrame(_ encoded: String) throws -> ACState {

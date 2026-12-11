@@ -155,4 +155,107 @@ struct PresentationModelTests {
         #expect(allOffline.text == nil)
         #expect(allOffline.anyPoweredOn == false)
     }
+
+    @Test("UnitCardPresentation surfaces concise single-line behaviorCallout for preheating, defrost, compressor protection, and Self-Clean drying across DE/EN/JA")
+    func unitCardBehaviorCalloutsAcrossLanguages() {
+        let unit = makeUnit()
+
+        for lang in [AppLanguage.de, .en, .ja] {
+            var heatState = UnitViewState(config: unit)
+            heatState.isReachable = true
+            heatState.snapshot = UnitSnapshot(
+                state: ACState(
+                    power: true,
+                    mode: .heat,
+                    presetTemp: 26.0,
+                    compressorRunning: true,
+                    preheatActive: true,
+                    indoorTemp: 24.0,
+                    outdoorTemp: 0.5
+                ),
+                airconId: "aabbccddeeff",
+                numOfAccount: 1,
+                isPaired: true
+            )
+            heatState.displayedState = heatState.snapshot?.state
+
+            let warmstartPres = UnitCardPresentation(
+                unitState: heatState,
+                operatingSubstate: .heatingWarmstart,
+                modeConflictReasons: [:],
+                locale: lang.locale,
+                language: lang
+            )
+            #expect(warmstartPres.heroSymbolName == "thermometer.sun.fill")
+            #expect(warmstartPres.heroIsWarning == false)
+            #expect(warmstartPres.behaviorCallout != nil)
+            #expect(warmstartPres.behaviorCallout?.isWarmAccent == true)
+            #expect((warmstartPres.behaviorCallout?.text.count ?? 999) <= 70)
+            #expect(warmstartPres.behaviorCallout?.text.contains("RUN") == false)
+            #expect((warmstartPres.behaviorCallout?.hint.count ?? 0) >= 15)
+
+            let defrostPres = UnitCardPresentation(
+                unitState: heatState,
+                operatingSubstate: .defrost,
+                modeConflictReasons: [:],
+                locale: lang.locale,
+                language: lang
+            )
+            #expect(defrostPres.heroSymbolName == "thermometer.snowflake")
+            #expect(defrostPres.behaviorCallout?.symbolName == "thermometer.snowflake")
+            #expect(defrostPres.behaviorCallout?.isWarmAccent == false)
+            #expect((defrostPres.behaviorCallout?.text.count ?? 999) <= 70)
+            #expect(defrostPres.behaviorCallout?.text.contains("RUN") == false)
+
+            // Steady-state active heating -> zero callout clutter
+            let activePres = UnitCardPresentation(
+                unitState: heatState,
+                operatingSubstate: .active,
+                modeConflictReasons: [:],
+                locale: lang.locale,
+                language: lang
+            )
+            #expect(activePres.behaviorCallout == nil)
+
+            // Compressor protection -> timer callout that clears dynamically when liveSubstate becomes .active
+            let compLockPres = UnitCardPresentation(
+                unitState: heatState,
+                operatingSubstate: .compressorProtection(remainingSeconds: 120),
+                modeConflictReasons: [:],
+                locale: lang.locale,
+                language: lang
+            )
+            #expect(compLockPres.behaviorCallout?.symbolName == "timer")
+            #expect(compLockPres.behaviorCallout?.isWarmAccent == false)
+            #expect((compLockPres.behaviorCallout?.text.count ?? 999) <= 70)
+            #expect(compLockPres.behaviorCallout(for: .active) == nil)
+
+            // Post-cooling Self-Clean drying while powered OFF -> wind symbol & callout
+            var dryOffState = heatState
+            dryOffState.snapshot?.state = ACState(power: false, mode: .cool, presetTemp: 23.0, selfClean: true, indoorTemp: 24.0)
+            dryOffState.displayedState = dryOffState.snapshot?.state
+            let selfCleanPres = UnitCardPresentation(
+                unitState: dryOffState,
+                operatingSubstate: .selfCleanDrying,
+                modeConflictReasons: [:],
+                locale: lang.locale,
+                language: lang
+            )
+            #expect(selfCleanPres.heroSymbolName == "wind")
+            #expect(selfCleanPres.behaviorCallout?.symbolName == "wind")
+            #expect((selfCleanPres.behaviorCallout?.text.count ?? 999) <= 70)
+
+            // Unpaired or unreachable units never stack behavior callouts
+            var unpairedState = heatState
+            unpairedState.snapshot?.isPaired = false
+            let unpairedPres = UnitCardPresentation(
+                unitState: unpairedState,
+                operatingSubstate: .heatingWarmstart,
+                modeConflictReasons: [:],
+                locale: lang.locale,
+                language: lang
+            )
+            #expect(unpairedPres.behaviorCallout == nil)
+        }
+    }
 }

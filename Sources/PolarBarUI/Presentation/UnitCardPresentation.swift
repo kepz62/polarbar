@@ -12,6 +12,23 @@ import Foundation
 import PolarBarCore
 import SwiftUI
 
+/// Inline user-facing explanation shown on a unit card whenever the hardware is executing
+/// a non-obvious automatic protective phase (coil preheating / defrost blinking, 3-minute
+/// compressor pressure equalization, or post-cooling Self-Clean coil drying).
+public struct HardwareBehaviorCallout: Equatable, Sendable {
+    public let symbolName: String
+    public let text: String
+    public let hint: String
+    public let isWarmAccent: Bool
+
+    public init(symbolName: String, text: String, hint: String, isWarmAccent: Bool) {
+        self.symbolName = symbolName
+        self.text = text
+        self.hint = hint
+        self.isWarmAccent = isWarmAccent
+    }
+}
+
 /// Pure presentation model for an indoor unit card in both Dashboard and Popover.
 public struct UnitCardPresentation: Equatable, Sendable {
     public let unitID: UUID
@@ -40,6 +57,8 @@ public struct UnitCardPresentation: Equatable, Sendable {
     public let compressorBadgeValue: String
     public let lastSourceText: String
     public let reachabilityIssue: UnitReachabilityIssue?
+    /// Non-nil when an automatic hardware protection/comfort phase is active and should be explained inline.
+    public let behaviorCallout: HardwareBehaviorCallout?
     /// `true` while an external controller/IR lock lease countdown is active.
     public let hasActiveLockCountdown: Bool
     /// `true` while the 180 s compressor anti-short-cycle protection countdown is active.
@@ -187,10 +206,13 @@ public struct UnitCardPresentation: Equatable, Sendable {
             self.heroIsWarning = true
         } else if let state, !state.power {
             let offLead: String
+            let offSymbol: String?
             if case .selfCleanDrying = operatingSubstate {
                 offLead = L10n.string("status.self_clean_drying", language: lang)
+                offSymbol = "wind"
             } else {
                 offLead = L10n.string("status.off", language: lang)
+                offSymbol = nil
             }
             var parts: [String] = [offLead]
             if let indoor = state.indoorTemp {
@@ -200,7 +222,7 @@ public struct UnitCardPresentation: Equatable, Sendable {
                 parts.append("\(L10n.string("telemetry.outdoor", language: lang)) \(DisplayFormatters.temperature(outdoor, locale: resolvedLocale, unit: resolvedTempUnit))")
             }
             self.heroSubtitle = parts.joined(separator: " · ")
-            self.heroSymbolName = nil
+            self.heroSymbolName = offSymbol
             self.heroIsWarning = false
         } else if let state {
             let primary = Self.substateHeadline(
@@ -222,6 +244,12 @@ public struct UnitCardPresentation: Equatable, Sendable {
             } else if case .modeConflictStandby = operatingSubstate {
                 self.heroSymbolName = "exclamationmark.triangle.fill"
                 self.heroIsWarning = true
+            } else if case .heatingWarmstart = operatingSubstate {
+                self.heroSymbolName = "thermometer.sun.fill"
+                self.heroIsWarning = false
+            } else if case .defrost = operatingSubstate {
+                self.heroSymbolName = "thermometer.snowflake"
+                self.heroIsWarning = false
             } else {
                 self.heroSymbolName = nil
                 self.heroIsWarning = false
@@ -231,6 +259,14 @@ public struct UnitCardPresentation: Equatable, Sendable {
             self.heroSymbolName = nil
             self.heroIsWarning = false
         }
+
+        self.behaviorCallout = Self.makeBehaviorCallout(
+            isReachable: self.isReachable,
+            isPaired: self.isPaired,
+            hasState: self.hasState,
+            substate: operatingSubstate,
+            language: lang
+        )
     }
 
     /// Dynamically formats the hero subtitle for a freshly evaluated `OperatingSubstate`
@@ -251,6 +287,18 @@ public struct UnitCardPresentation: Equatable, Sendable {
             return "\(primary) · \(L10n.string("telemetry.indoor", language: language)) \(indoorText)"
         }
         return primary
+    }
+
+    /// Dynamically evaluates the inline hardware behavior callout for a freshly evaluated `OperatingSubstate`
+    /// so `1 Hz` compressor-protection countdown transitions update the callout seamlessly.
+    public func behaviorCallout(for liveSubstate: OperatingSubstate) -> HardwareBehaviorCallout? {
+        Self.makeBehaviorCallout(
+            isReachable: isReachable,
+            isPaired: isPaired,
+            hasState: hasState,
+            substate: liveSubstate,
+            language: language
+        )
     }
 
     // MARK: - Colors & Live Lock Countdown
@@ -289,7 +337,14 @@ public struct UnitCardPresentation: Equatable, Sendable {
             return L10n.string("hint.status_dot.unreachable", language: language)
         }
         if compressorRunning {
-            return L10n.string("hint.status_dot.compressor", language: language)
+            switch operatingSubstate {
+            case .heatingWarmstart:
+                return L10n.string("hint.substate.heating_warmstart", language: language)
+            case .defrost:
+                return L10n.string("hint.substate.defrost", language: language)
+            default:
+                return L10n.string("hint.status_dot.compressor", language: language)
+            }
         }
         return isPoweredOn
             ? L10n.string("hint.status_dot.on", language: language)
@@ -329,6 +384,8 @@ public struct UnitCardPresentation: Equatable, Sendable {
             return L10n.format("hint.substate.compressor_protection", language: language, remaining)
         case .heatingWarmstart:
             return L10n.string("hint.substate.heating_warmstart", language: language)
+        case .defrost:
+            return L10n.string("hint.substate.defrost", language: language)
         case .standby:
             return L10n.string("hint.substate.standby", language: language)
         case .modeConflictStandby(let code):
@@ -618,10 +675,56 @@ public struct UnitCardPresentation: Equatable, Sendable {
             return L10n.format("status.compressor_protection", language: language, remaining)
         case .heatingWarmstart:
             return L10n.string("status.heating_warmstart", language: language)
+        case .defrost:
+            return L10n.string("status.defrost", language: language)
         case .standby:
             return L10n.string("status.standby", language: language)
         case .selfCleanDrying:
             return L10n.string("status.self_clean_drying", language: language)
+        }
+    }
+
+    private static func makeBehaviorCallout(
+        isReachable: Bool,
+        isPaired: Bool,
+        hasState: Bool,
+        substate: OperatingSubstate,
+        language: AppLanguage
+    ) -> HardwareBehaviorCallout? {
+        guard isReachable, isPaired, hasState else {
+            return nil
+        }
+        switch substate {
+        case .heatingWarmstart:
+            return HardwareBehaviorCallout(
+                symbolName: "thermometer.sun.fill",
+                text: L10n.string("behavior.heating_warmstart", language: language),
+                hint: L10n.string("hint.substate.heating_warmstart", language: language),
+                isWarmAccent: true
+            )
+        case .defrost:
+            return HardwareBehaviorCallout(
+                symbolName: "thermometer.snowflake",
+                text: L10n.string("behavior.defrost", language: language),
+                hint: L10n.string("hint.substate.defrost", language: language),
+                isWarmAccent: false
+            )
+        case .compressorProtection(let remaining):
+            return HardwareBehaviorCallout(
+                symbolName: "timer",
+                text: L10n.string("behavior.compressor_protection", language: language),
+                hint: L10n.format("hint.substate.compressor_protection", language: language, remaining),
+                isWarmAccent: false
+            )
+        case .selfCleanDrying:
+            return HardwareBehaviorCallout(
+                symbolName: "wind",
+                text: L10n.string("behavior.self_clean_drying", language: language),
+                hint: L10n.string("hint.substate.self_clean_drying", language: language),
+                isWarmAccent: false
+            )
+        case .off, .active, .setpointReached, .standby, .modeConflictStandby, .hardwareFault:
+            return nil
         }
     }
 }

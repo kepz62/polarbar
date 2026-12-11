@@ -51,6 +51,7 @@
 "status.setpoint_reached" = "Setpoint Reached";
 "status.compressor_protection" = "Compressor Protection ~%ds";
 "status.heating_warmstart" = "Warmstart / Preheating";
+"status.defrost" = "Defrosting";
 "status.self_clean_drying" = "Self-Clean (Drying)";
 "status.standby" = "Standby";
 "status.mode_conflict_standby" = "Mode Conflict / Standby (%@)";
@@ -241,7 +242,12 @@
 "hint.substate.active_fan" = "Indoor fan circulates air without heating or cooling.";
 "hint.substate.setpoint_reached" = "Room reached target temperature; compressor pauses until needed.";
 "hint.substate.compressor_protection" = "Compressor protection (~180s pressure equalization delay): ~%ds left.";
-"hint.substate.heating_warmstart" = "Heating warmstart: fan waits until the indoor coil warms up to avoid cold drafts.";
+"hint.substate.heating_warmstart" = "Preheating (cold-draft prevention): fan waits ~2–5 min until the indoor coil warms up (RUN LED may blink slowly).";
+"hint.substate.defrost" = "Defrost cycle: outdoor unit is melting frost (~5–15 min); indoor fan pauses and RUN LED may blink slowly.";
+"behavior.heating_warmstart" = "Fan pauses briefly until the heat exchanger is warm.";
+"behavior.defrost" = "Outdoor unit is defrosting — heating pauses briefly.";
+"behavior.compressor_protection" = "Equalizing pressure after stop — restarts automatically.";
+"behavior.self_clean_drying" = "Fan is quietly drying residual coil moisture.";
 "hint.substate.standby" = "Unit is powered on and standing by for the next cycle.";
 "hint.substate.mode_conflict" = "Multi-Split conflict (%@): another room on this outdoor condenser is running an incompatible mode.";
 "hint.substate.hardware_fault" = "Hardware fault %@ reported by the unit.";

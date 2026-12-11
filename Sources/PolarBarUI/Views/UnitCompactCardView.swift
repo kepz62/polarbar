@@ -160,6 +160,15 @@ public struct UnitCompactCardView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 6).fill(Color.red.opacity(0.10)))
                     .hoverHint(presentation.errorBannerHint(errorCode: errorCode))
+                } else if presentation.hasCompressorProtectionCountdown {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let liveSubstate = appModel.operatingSubstate(for: unitState.id, now: context.date)
+                        if let callout = presentation.behaviorCallout(for: liveSubstate) {
+                            behaviorCalloutRow(callout)
+                        }
+                    }
+                } else if let callout = presentation.behaviorCallout {
+                    behaviorCalloutRow(callout)
                 }
 
                 // Zero-shift setpoint row (minHeight 34)
@@ -395,6 +404,25 @@ public struct UnitCompactCardView: View {
             RoundedRectangle(cornerRadius: 12)
                 .stroke(Color.primary.opacity(0.08), lineWidth: 1)
         )
+    }
+
+    private func behaviorCalloutRow(_ callout: HardwareBehaviorCallout) -> some View {
+        let accent: Color = callout.isWarmAccent ? .orange : .accentColor
+        return HStack(spacing: 6) {
+            Image(systemName: callout.symbolName)
+                .font(.caption2)
+                .foregroundStyle(accent)
+            Text(callout.text)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 6).fill(accent.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(accent.opacity(0.18), lineWidth: 1))
+        .hoverHint(callout.hint)
     }
 
     private func bannerRow(text: String, isWarning: Bool, hint: String, onDismiss: (() -> Void)?) -> some View {

@@ -192,6 +192,9 @@ public enum AirconStatCodec {
         let vacant = (modelNr == 1 && (modelNrRaw & 0x40) == 0) ? ((c[10] & 0x01) != 0) : false
         let selfClean = ((modelNr == 1 || modelNr == 2) && (modelNrRaw & 0x40) == 0) ? ((c[15] & 0x01) != 0) : false
         let compressorRunning = (c[9] & 0x02) != 0
+        let isHeatingOrAuto = (mode == .heat || mode == .auto)
+        let preheatActive = power && isHeatingOrAuto && ((c[8] & 0x01) != 0)
+        let defrostActive = power && isHeatingOrAuto && ((c[9] & 0x01) != 0)
 
         let errorCode: String?
         if (c[6] & 0x80) != 0 {
@@ -245,6 +248,8 @@ public enum AirconStatCodec {
             vacant: vacant,
             selfClean: selfClean,
             compressorRunning: compressorRunning,
+            preheatActive: preheatActive,
+            defrostActive: defrostActive,
             hasLeftRightVane: hasLeftRightVane,
             errorCode: errorCode,
             indoorTemp: indoorTemp,

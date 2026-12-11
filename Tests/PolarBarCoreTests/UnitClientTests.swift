@@ -286,4 +286,51 @@ struct UnitClientTests {
         let elapsed = ContinuousClock.now - start
         #expect(elapsed >= .milliseconds(1050))
     }
+
+    @Test("Preserves preheatActive and defrostActive across sensorless 50-byte setAirconStat write echoes and clears on power OFF")
+    func preservesPreheatAndDefrostAcrossSensorlessEcho() async throws {
+        let device = SimulatedACDevice(
+            airconId: "aabbccddeeff",
+            cloudRemotes: [foreignCloudID],
+            localOperators: [operatorID],
+            state: ACState(
+                power: true,
+                mode: .heat,
+                presetTemp: 25.0,
+                compressorRunning: true,
+                preheatActive: true,
+                defrostActive: true,
+                indoorTemp: 24.0,
+                outdoorTemp: 0.5
+            )
+        )
+        await device.setForceSensorlessEchoByteCount(50)
+
+        let client = UnitClient(
+            config: testConfig,
+            operatorId: operatorID,
+            deviceId: deviceID,
+            initiallyPaired: true,
+            transport: device,
+            minInterval: .zero,
+            logger: testLogger
+        )
+
+        let initial = try await client.getAirconStat()
+        #expect(initial.state.preheatActive == true)
+        #expect(initial.state.defrostActive == true)
+        #expect(initial.state.compressorRunning == true)
+
+        let bumped = try await client.applyChange { $0.presetTemp = 26.0 }
+        #expect(bumped.state.presetTemp == 26.0)
+        #expect(bumped.state.compressorRunning == true)
+        #expect(bumped.state.preheatActive == true)
+        #expect(bumped.state.defrostActive == true)
+
+        let poweredOff = try await client.applyChange { $0.power = false }
+        #expect(poweredOff.state.power == false)
+        #expect(poweredOff.state.compressorRunning == false)
+        #expect(poweredOff.state.preheatActive == false)
+        #expect(poweredOff.state.defrostActive == false)
+    }
 }

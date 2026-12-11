@@ -698,6 +698,12 @@ public actor SimulatedACDevice: UnitHTTPTransportProtocol {
                     && decoded.mode.cycleGroup == state.mode.cycleGroup
                 decoded.compressorRunning = preservesCompressor ? state.compressorRunning : false
             }
+            let preservesHeatingFlags = decoded.power
+                && !forcedFaultCompressorOff
+                && (decoded.mode == .heat || decoded.mode == .auto)
+                && decoded.mode.cycleGroup == state.mode.cycleGroup
+            decoded.preheatActive = preservesHeatingFlags ? state.preheatActive : false
+            decoded.defrostActive = preservesHeatingFlags ? state.defrostActive : false
 
             state = decoded
             let writerIsCloudSlot = cloudRemotes.contains { $0.caseInsensitiveCompare(rawOperatorId) == .orderedSame }
@@ -787,6 +793,14 @@ public actor SimulatedACDevice: UnitHTTPTransportProtocol {
         if s.compressorRunning {
             rcvBlock[9] |= 0x02
         }
+        if s.power && (s.mode == .heat || s.mode == .auto) {
+            if s.preheatActive {
+                rcvBlock[8] |= 0x01
+            }
+            if s.defrostActive {
+                rcvBlock[9] |= 0x01
+            }
+        }
         if let err = s.errorCode, !err.isEmpty {
             if err.uppercased().hasPrefix("M"), let code = UInt8(err.dropFirst()) {
                 rcvBlock[6] = 0x80 | (code & 0x7F)
@@ -802,6 +816,14 @@ public actor SimulatedACDevice: UnitHTTPTransportProtocol {
         var rcvBlock = AirconStatCodec.receiveBlock(s)
         if s.compressorRunning {
             rcvBlock[9] |= 0x02
+        }
+        if s.power && (s.mode == .heat || s.mode == .auto) {
+            if s.preheatActive {
+                rcvBlock[8] |= 0x01
+            }
+            if s.defrostActive {
+                rcvBlock[9] |= 0x01
+            }
         }
         if byteCount <= 42 {
             let cmdPart = CRC16.appendingCRC(AirconStatCodec.commandBlock(s) + [0x00])

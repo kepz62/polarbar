@@ -162,8 +162,10 @@ public enum OperatingSubstate: Equatable, Sendable {
     case setpointReached
     /// Outdoor unit is in its ~180-second anti-short-cycle lockout window.
     case compressorProtection(remainingSeconds: Int)
-    /// Heating unit is powered ON with compressor off, waiting for coil warmstart (Hot-Keep).
+    /// Heating unit is in coil preheat (Hot-Keep cold-draft prevention) or waiting for compressor heating start.
     case heatingWarmstart
+    /// Heating unit is in reverse-cycle outdoor heat-exchanger defrost pause.
+    case defrost
     /// Generic powered-ON standby.
     case standby
     /// Hardware `M`-code mode conflict standby (e.g., `"M00"`).
@@ -179,11 +181,13 @@ public enum OperatingSubstate: Equatable, Sendable {
     /// Priority when `state.power == true`:
     /// 1. `M`-code mode conflict (`M00`, etc.)
     /// 2. Hardware error code (`E5`, etc.)
-    /// 3. Active (`compressorRunning == true` or `mode == .fan`)
-    /// 4. Setpoint reached (`.heat` with `indoor >= preset`, `.cool` with `indoor <= preset`)
-    /// 5. Compressor anti-short-cycle lockout (`< 180 s` since `lastGroupCompressorStopAt`)
-    /// 6. Heating warmstart (`.heat`)
-    /// 7. Generic standby
+    /// 3. Active outdoor reverse-cycle defrost (`defrostActive`)
+    /// 4. Active indoor coil preheat / Hot-Keep (`preheatActive`)
+    /// 5. Active (`compressorRunning == true` or `mode == .fan`)
+    /// 6. Setpoint reached (`.heat` with `indoor >= preset`, `.cool` with `indoor <= preset`)
+    /// 7. Compressor anti-short-cycle lockout (`< 180 s` since `lastGroupCompressorStopAt`)
+    /// 8. Heating warmstart (`.heat`)
+    /// 9. Generic standby
     public static func evaluate(
         state: ACState,
         lastGroupCompressorStopAt: Date?,
@@ -198,6 +202,14 @@ public enum OperatingSubstate: Equatable, Sendable {
                 return .modeConflictStandby(code: errorCode)
             }
             return .hardwareFault(code: errorCode)
+        }
+
+        if state.defrostActive && (state.mode == .heat || state.mode == .auto) {
+            return .defrost
+        }
+
+        if state.preheatActive && (state.mode == .heat || state.mode == .auto) {
+            return .heatingWarmstart
         }
 
         if state.compressorRunning || state.mode == .fan {
@@ -246,6 +258,10 @@ public struct ACState: Equatable, Codable, Sendable {
     public var vacant: Bool
     public var selfClean: Bool
     public var compressorRunning: Bool
+    /// `true` while the indoor unit holds back heating airflow until the indoor heat exchanger is warm (Hot-Start / Hot-Keep).
+    public var preheatActive: Bool
+    /// `true` while the outdoor unit is executing a reverse-cycle defrost during heating.
+    public var defrostActive: Bool
     public var hasLeftRightVane: Bool
     public var autoHeating: Bool?
     public var errorCode: String?
@@ -278,6 +294,8 @@ public struct ACState: Equatable, Codable, Sendable {
         vacant: Bool = false,
         selfClean: Bool = false,
         compressorRunning: Bool = false,
+        preheatActive: Bool = false,
+        defrostActive: Bool = false,
         hasLeftRightVane: Bool = true,
         autoHeating: Bool? = nil,
         errorCode: String? = nil,
@@ -298,6 +316,8 @@ public struct ACState: Equatable, Codable, Sendable {
         self.vacant = vacant
         self.selfClean = selfClean
         self.compressorRunning = compressorRunning
+        self.preheatActive = preheatActive
+        self.defrostActive = defrostActive
         self.hasLeftRightVane = hasLeftRightVane
         self.autoHeating = autoHeating
         self.errorCode = errorCode

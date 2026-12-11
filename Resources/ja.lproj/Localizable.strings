@@ -51,6 +51,7 @@
 "status.setpoint_reached" = "設定温度に到達";
 "status.compressor_protection" = "コンプレッサー保護 〜%d秒";
 "status.heating_warmstart" = "予熱・ホットキープ";
+"status.defrost" = "霜取り運転";
 "status.self_clean_drying" = "内部クリーン乾燥中";
 "status.standby" = "待機中";
 "status.mode_conflict_standby" = "運転モード競合・待機中（%@）";
@@ -243,7 +244,12 @@
 "hint.substate.active_fan" = "室外機を使わず室内ファンで空気を循環させています。";
 "hint.substate.setpoint_reached" = "室温が設定温度に達したため、コンプレッサーを一時停止しています。";
 "hint.substate.compressor_protection" = "コンプレッサー保護待機（停止後約180秒の圧力均等化）: 残り約%d秒。";
-"hint.substate.heating_warmstart" = "予熱・ホットキープ中: 冷風を防ぐため熱交換器が温まるまでファンを待機しています。";
+"hint.substate.heating_warmstart" = "予熱・ホットキープ中: 冷風を防ぐため熱交換器が温まるまで約2〜5分間送風を待機します（RUNランプが点滅する場合があります）。";
+"hint.substate.defrost" = "霜取り運転中: 室外機の霜を溶かすため約5〜15分間送風を一時停止します（RUNランプがゆっくり点滅する場合があります）。";
+"behavior.heating_warmstart" = "熱交換器が温まるまで送風を一時停止しています。";
+"behavior.defrost" = "室外機の霜取り中です。数分後に暖房を再開します。";
+"behavior.compressor_protection" = "冷媒圧力の均等化中です。まもなく自動で再開します。";
+"behavior.self_clean_drying" = "カビ防止のため微風で熱交換器を乾燥中です。";
 "hint.substate.standby" = "電源オンで次の空調サイクルに備えて待機中です。";
 "hint.substate.mode_conflict" = "マルチエアコン競合（%@）: 同じ室外機の他の室内機が両立しないモードで運転中です。";
 "hint.substate.hardware_fault" = "機器エラーコード %@ が報告されています。";

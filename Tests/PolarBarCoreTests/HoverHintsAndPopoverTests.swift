@@ -387,6 +387,7 @@ struct HoverHintsAndPopoverTests {
                 .setpointReached,
                 .compressorProtection(remainingSeconds: 95),
                 .heatingWarmstart,
+                .defrost,
                 .standby,
                 .modeConflictStandby(code: "M00"),
                 .hardwareFault(code: "E39")

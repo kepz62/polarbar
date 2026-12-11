@@ -91,5 +91,56 @@ struct MultiSplitAndSubstateTests {
             OperatingSubstate.evaluate(state: coolStandby, lastGroupCompressorStopAt: nil, now: now)
                 == .standby
         )
+
+        // Live MCU coil preheat (`preheatActive`) and outdoor defrost (`defrostActive`) take priority
+        // over `.active` and `.setpointReached`, with `.defrost` above `.heatingWarmstart` and faults on top.
+        let hotKeepWithCompressor = ACState(
+            power: true,
+            mode: .heat,
+            presetTemp: 26.0,
+            compressorRunning: true,
+            preheatActive: true,
+            indoorTemp: 24.0,
+            outdoorTemp: 0.2
+        )
+        #expect(
+            OperatingSubstate.evaluate(state: hotKeepWithCompressor, lastGroupCompressorStopAt: nil, now: now)
+                == .heatingWarmstart
+        )
+
+        var defrostingState = hotKeepWithCompressor
+        defrostingState.defrostActive = true
+        #expect(
+            OperatingSubstate.evaluate(state: defrostingState, lastGroupCompressorStopAt: nil, now: now)
+                == .defrost
+        )
+
+        let hotKeepAtColdStartEqualTemp = ACState(
+            power: true,
+            mode: .heat,
+            presetTemp: 25.0,
+            compressorRunning: false,
+            preheatActive: true,
+            indoorTemp: 25.0,
+            outdoorTemp: 0.5
+        )
+        #expect(
+            OperatingSubstate.evaluate(state: hotKeepAtColdStartEqualTemp, lastGroupCompressorStopAt: nil, now: now)
+                == .heatingWarmstart
+        )
+
+        var hotKeepCleared = hotKeepWithCompressor
+        hotKeepCleared.preheatActive = false
+        #expect(
+            OperatingSubstate.evaluate(state: hotKeepCleared, lastGroupCompressorStopAt: nil, now: now)
+                == .active
+        )
+
+        var hotKeepWithFault = defrostingState
+        hotKeepWithFault.errorCode = "E36"
+        #expect(
+            OperatingSubstate.evaluate(state: hotKeepWithFault, lastGroupCompressorStopAt: nil, now: now)
+                == .hardwareFault(code: "E36")
+        )
     }
 }

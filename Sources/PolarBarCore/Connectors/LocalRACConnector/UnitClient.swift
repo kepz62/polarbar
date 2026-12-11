@@ -1403,16 +1403,29 @@ public actor UnitClient: ACUnitSessionProtocol {
             if decoded.autoHeating == nil { decoded.autoHeating = state.autoHeating }
             let rawByteCount = Data(base64Encoded: echoedStat)?.count ?? 0
             // Turning OFF, switching into Fan-only (.fan), or changing CycleGroup physically stops
-            // the compressor (``); preserve compressorRunning across sensorless `< 58 B` echoes (``).
+            // the compressor (``); preserve compressorRunning, preheatActive, and defrostActive across sensorless `< 58 B` echoes (``).
             if !decoded.power || decoded.mode == .fan || decoded.mode.cycleGroup != previousState.mode.cycleGroup {
                 decoded.compressorRunning = false
+                decoded.preheatActive = false
+                decoded.defrostActive = false
             } else if rawByteCount < 58 && !decodedHadSensors {
                 decoded.compressorRunning = state.compressorRunning
+                let keepsHeatingFlags = (decoded.mode == .heat || decoded.mode == .auto)
+                decoded.preheatActive = keepsHeatingFlags ? state.preheatActive : false
+                decoded.defrostActive = keepsHeatingFlags ? state.defrostActive : false
                 if decoded.errorCode == nil { decoded.errorCode = state.errorCode }
+            } else if decoded.mode != .heat && decoded.mode != .auto {
+                decoded.preheatActive = false
+                decoded.defrostActive = false
             }
             finalState = decoded
         } else if !finalState.power || finalState.mode == .fan || finalState.mode.cycleGroup != previousState.mode.cycleGroup {
             finalState.compressorRunning = false
+            finalState.preheatActive = false
+            finalState.defrostActive = false
+        } else if finalState.mode != .heat && finalState.mode != .auto {
+            finalState.preheatActive = false
+            finalState.defrostActive = false
         }
 
         logger.info(
@@ -1444,6 +1457,11 @@ public actor UnitClient: ACUnitSessionProtocol {
         var mergedState = state
         if !mergedState.power || mergedState.mode == .fan || mergedState.mode.cycleGroup != base.state.mode.cycleGroup {
             mergedState.compressorRunning = false
+            mergedState.preheatActive = false
+            mergedState.defrostActive = false
+        } else if mergedState.mode != .heat && mergedState.mode != .auto {
+            mergedState.preheatActive = false
+            mergedState.defrostActive = false
         }
         if mergedState.indoorTemp == nil { mergedState.indoorTemp = base.state.indoorTemp }
         if mergedState.outdoorTemp == nil { mergedState.outdoorTemp = base.state.outdoorTemp }
