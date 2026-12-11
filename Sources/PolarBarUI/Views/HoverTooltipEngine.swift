@@ -416,6 +416,7 @@ public final class HoverTooltipController {
     public static let shared = HoverTooltipController()
 
     private let stateMachine = HoverTooltipStateMachine()
+    private let mouseLocationProvider: () -> CGPoint
     private var pendingWorkItem: DispatchWorkItem?
     private weak var lastHostWindow: NSWindow?
 
@@ -425,12 +426,74 @@ public final class HoverTooltipController {
     private var localEventMonitor: Any?
     private var notificationTokens: [NSObjectProtocol] = []
 
-    private init() {}
+    internal init(mouseLocationProvider: @escaping () -> CGPoint = { NSEvent.mouseLocation }) {
+        self.mouseLocationProvider = mouseLocationProvider
+    }
 
     /// Returns `true` when `window` is this controller's floating tooltip `NSPanel`,
     /// preventing popover dismissal sweeps from misclassifying tooltip panels.
     public func isTooltipPanel(_ window: NSWindow) -> Bool {
         panel === window
+    }
+
+    /// `true` while the shared floating tooltip panel is currently ordered on screen.
+    public var isPanelVisible: Bool {
+        panel?.isVisible == true && stateMachine.visibleEntry != nil
+    }
+
+    /// Determines whether an AppKit window/application notification warrants dismissing
+    /// the active tooltip.
+    ///
+    /// Crucial invariant: `tooltipPanel.orderFrontRegardless()` causes AppKit to post
+    /// `NSWindow.didChangeOcclusionStateNotification` for `tooltipPanel` itself on the
+    /// very next runloop tick (and for `hostWindow` while remaining `.visible`). Ignoring
+    /// `tooltipPanel`, unrelated windows, and `.visible` occlusion states prevents tooltips
+    /// from self-dismissing 1 ms after appearing.
+    public static func shouldDismissForNotification(
+        name: Notification.Name,
+        objectWindow: NSWindow?,
+        tooltipPanel: NSWindow?,
+        hostWindow: NSWindow?,
+        isObjectWindowVisibleInOcclusionState: Bool? = nil
+    ) -> Bool {
+        if name == NSApplication.didResignActiveNotification {
+            return true
+        }
+        guard let objectWindow else {
+            return false
+        }
+        if let tooltipPanel, objectWindow === tooltipPanel {
+            return false
+        }
+        guard let hostWindow, objectWindow === hostWindow else {
+            return false
+        }
+        switch name {
+        case NSWindow.didResignKeyNotification, NSWindow.willCloseNotification:
+            return true
+        case NSWindow.didChangeOcclusionStateNotification:
+            let isVisible = isObjectWindowVisibleInOcclusionState
+                ?? objectWindow.occlusionState.contains(.visible)
+            return !isVisible
+        default:
+            return false
+        }
+    }
+
+    /// Filters local `NSEvent` traffic so zero-delta trackpad resting-finger
+    /// `.scrollWheel` probes (`phase == .mayBegin`) never prematurely dismiss tooltips.
+    public static func shouldDismissForLocalEvent(_ event: NSEvent) -> (shouldDismiss: Bool, clearStack: Bool) {
+        switch event.type {
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+            return (true, true)
+        case .scrollWheel:
+            let moved = abs(event.scrollingDeltaX) >= 0.5 || abs(event.scrollingDeltaY) >= 0.5
+            return (moved, moved)
+        case .keyDown:
+            return (true, false)
+        default:
+            return (false, false)
+        }
     }
 
     public func mouseEntered(id: UUID, text: String, screenFrame: CGRect, hostWindow: NSWindow?) {
@@ -518,7 +581,7 @@ public final class HoverTooltipController {
             dismissImmediately(clearHoverStack: true)
             return
         }
-        let pointer = NSEvent.mouseLocation
+        let pointer = mouseLocationProvider()
         if !entry.screenFrame.insetBy(dx: -2, dy: -2).contains(pointer) {
             stateMachine.pruneIfCursorOutside(pointer, tolerance: 2)
             panel?.orderOut(nil)
@@ -606,14 +669,16 @@ public final class HoverTooltipController {
         guard !observersInstalled else { return }
         observersInstalled = true
 
-        // Dismiss immediately on any mouse click, scroll wheel movement, or key press
-        // so stale hints never linger during drag, menu pops, or scrolling.
+        // Dismiss immediately on any intentional mouse click, non-zero scroll movement,
+        // or key press so stale hints never linger during drag, menu pops, or scrolling.
         localEventMonitor = NSEvent.addLocalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel, .keyDown]
-        ) { event in
-            let clearStack = (event.type == .scrollWheel || event.type == .leftMouseDown || event.type == .rightMouseDown || event.type == .otherMouseDown)
-            MainActor.assumeIsolated {
-                HoverTooltipController.shared.dismissImmediately(clearHoverStack: clearStack)
+        ) { [weak self] event in
+            let decision = HoverTooltipController.shouldDismissForLocalEvent(event)
+            if decision.shouldDismiss {
+                MainActor.assumeIsolated {
+                    self?.dismissImmediately(clearHoverStack: decision.clearStack)
+                }
             }
             return event
         }
@@ -625,9 +690,36 @@ public final class HoverTooltipController {
             NSWindow.didChangeOcclusionStateNotification,
             NSWindow.willCloseNotification
         ] {
-            let token = center.addObserver(forName: name, object: nil, queue: .main) { _ in
+            let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+                let notifName = notification.name
+                let objectAddr: UInt? = (notification.object as? NSWindow).map {
+                    UInt(bitPattern: Unmanaged.passUnretained($0).toOpaque())
+                }
                 MainActor.assumeIsolated {
-                    HoverTooltipController.shared.dismissImmediately(clearHoverStack: true)
+                    guard let controller = self else { return }
+                    let resolvedObjectWindow: NSWindow?
+                    if let objectAddr {
+                        if let p = controller.panel,
+                           UInt(bitPattern: Unmanaged.passUnretained(p).toOpaque()) == objectAddr {
+                            resolvedObjectWindow = p
+                        } else if let h = controller.lastHostWindow,
+                                  UInt(bitPattern: Unmanaged.passUnretained(h).toOpaque()) == objectAddr {
+                            resolvedObjectWindow = h
+                        } else {
+                            resolvedObjectWindow = nil
+                        }
+                    } else {
+                        resolvedObjectWindow = nil
+                    }
+
+                    if HoverTooltipController.shouldDismissForNotification(
+                        name: notifName,
+                        objectWindow: resolvedObjectWindow,
+                        tooltipPanel: controller.panel,
+                        hostWindow: controller.lastHostWindow
+                    ) {
+                        controller.dismissImmediately(clearHoverStack: true)
+                    }
                 }
             }
             notificationTokens.append(token)

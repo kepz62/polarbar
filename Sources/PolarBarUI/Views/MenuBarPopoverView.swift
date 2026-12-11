@@ -3,8 +3,9 @@
 // MenuBarPopoverView.swift — Notch-Safe Menu Bar Label & 412 pt Popover
 //
 // Provides:
-//   1. MenuBarLabelView: Active fan indicator + notch-safe room temperatures
-//      and live summary tooltip via `.hoverHint(...)`.
+//   1. MenuBarLabelView & MenuBarStackedImageRenderer: Adaptive status/mode
+//      symbol, smart active text, or two-line template room-stack image with
+//      live summary tooltip via `.toolbarHoverHint(...)`.
 //   2. MenuBarPopoverView:
 //      - Top 1-click Quick-Shortcuts bar (`Alle Heizen`, `Alle Kühlen`,
 //        `Alle Lüften`, `Alle Aus` for 2+ units; single-unit comfort presets).
@@ -18,7 +19,191 @@ import AppKit
 import PolarBarCore
 import SwiftUI
 
-/// Menu bar extra label showing active fan state and notch-safe temp summary.
+/// Renders two-line `.roomStack` status items as a Retina-sharp template `NSImage`
+/// so macOS automatically adapts menu bar vibrancy across Light and Dark appearances.
+public enum MenuBarStackedImageRenderer {
+    private struct PreparedRow {
+        let label: String
+        let valueText: String
+        let alpha: CGFloat
+        let labelSize: NSSize
+        let valueSize: NSSize
+        let symbolImage: NSImage?
+        let symbolDrawSize: NSSize
+    }
+
+    public static func render(rows: [MenuBarStackRow]) -> NSImage {
+        let clampedRows = Array(rows.prefix(2))
+        guard !clampedRows.isEmpty else {
+            let fallback = NSImage(systemSymbolName: "fanblades", accessibilityDescription: nil)
+                ?? NSImage(size: NSSize(width: 18, height: 18))
+            fallback.isTemplate = true
+            return fallback
+        }
+
+        let isSingleRoomStacked = clampedRows.count == 2
+            && clampedRows[0].symbolName == nil
+            && clampedRows[0].valueText.isEmpty
+            && clampedRows[1].label.isEmpty
+
+        let labelFont = NSFont.systemFont(ofSize: 9.0, weight: isSingleRoomStacked ? .bold : .semibold)
+        let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 9.0, weight: .medium)
+        let symbolConfig = NSImage.SymbolConfiguration(pointSize: 8.5, weight: .semibold)
+        let maxSymbolDimension: CGFloat = 9.5
+
+        let prepared: [PreparedRow] = clampedRows.map { row in
+            let alpha: CGFloat = row.isEmphasized ? 1.0 : 0.52
+            let labelSize = row.label.isEmpty
+                ? .zero
+                : (row.label as NSString).size(withAttributes: [.font: labelFont])
+            let valueSize = row.valueText.isEmpty
+                ? .zero
+                : (row.valueText as NSString).size(withAttributes: [.font: valueFont])
+
+            var resolvedSym: NSImage?
+            var symDrawSize: NSSize = .zero
+            if let symName = row.symbolName,
+               let rawSym = NSImage(systemSymbolName: symName, accessibilityDescription: nil)?
+                .withSymbolConfiguration(symbolConfig) {
+                resolvedSym = rawSym
+                let rawSize = rawSym.size
+                let largest = max(rawSize.width, rawSize.height, 1.0)
+                let scale = min(1.0, maxSymbolDimension / largest)
+                symDrawSize = NSSize(width: rawSize.width * scale, height: rawSize.height * scale)
+            }
+
+            return PreparedRow(
+                label: row.label,
+                valueText: row.valueText,
+                alpha: alpha,
+                labelSize: labelSize,
+                valueSize: valueSize,
+                symbolImage: resolvedSym,
+                symbolDrawSize: symDrawSize
+            )
+        }
+
+        let totalHeight: CGFloat = 22.0
+        let leftPad: CGFloat = 2.0
+        let rightPad: CGFloat = 2.0
+        let colGap: CGFloat = 4.0
+        let symGap: CGFloat = 2.0
+
+        if isSingleRoomStacked {
+            let topW = ceil(prepared[0].labelSize.width)
+            let botHasSym = prepared[1].symbolImage != nil
+            let botHasVal = !prepared[1].valueText.isEmpty
+            let botContentW = (botHasSym ? ceil(prepared[1].symbolDrawSize.width) : 0)
+                + (botHasSym && botHasVal ? symGap : 0)
+                + (botHasVal ? ceil(prepared[1].valueSize.width) : 0)
+            let totalWidth = max(22.0, ceil(max(topW, botContentW) + leftPad + rightPad))
+
+            let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight), flipped: true) { _ in
+                let topRow = prepared[0]
+                let topColor = NSColor.black.withAlphaComponent(topRow.alpha)
+                let topX = floor((totalWidth - topRow.labelSize.width) / 2.0)
+                let topY = 5.75 - topRow.labelSize.height / 2.0
+                (topRow.label as NSString).draw(
+                    at: NSPoint(x: topX, y: topY),
+                    withAttributes: [.font: labelFont, .foregroundColor: topColor]
+                )
+
+                let botRow = prepared[1]
+                let botColor = NSColor.black.withAlphaComponent(botRow.alpha)
+                var curX = floor((totalWidth - botContentW) / 2.0)
+                let botCenterY: CGFloat = 16.25
+                if let symImg = botRow.symbolImage {
+                    let symRect = NSRect(
+                        x: curX,
+                        y: botCenterY - botRow.symbolDrawSize.height / 2.0,
+                        width: botRow.symbolDrawSize.width,
+                        height: botRow.symbolDrawSize.height
+                    )
+                    symImg.draw(
+                        in: symRect,
+                        from: .zero,
+                        operation: .sourceOver,
+                        fraction: botRow.alpha,
+                        respectFlipped: true,
+                        hints: nil
+                    )
+                    curX += ceil(botRow.symbolDrawSize.width) + (botHasVal ? symGap : 0)
+                }
+                if botHasVal {
+                    let valY = botCenterY - botRow.valueSize.height / 2.0
+                    (botRow.valueText as NSString).draw(
+                        at: NSPoint(x: curX, y: valY),
+                        withAttributes: [.font: valueFont, .foregroundColor: botColor]
+                    )
+                }
+                return true
+            }
+            image.isTemplate = true
+            return image
+        }
+
+        let maxLabelWidth = ceil(prepared.map(\.labelSize.width).max() ?? 0)
+        let maxRightWidth = prepared.map { row -> CGFloat in
+            let hasSym = row.symbolImage != nil
+            let hasVal = !row.valueText.isEmpty
+            return (hasSym ? ceil(row.symbolDrawSize.width) : 0)
+                + (hasSym && hasVal ? symGap : 0)
+                + (hasVal ? ceil(row.valueSize.width) : 0)
+        }.max() ?? 0
+
+        let rightColX = leftPad + maxLabelWidth + (maxRightWidth > 0 ? colGap : 0)
+        let totalWidth = max(24.0, ceil(rightColX + maxRightWidth + rightPad))
+
+        let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight), flipped: true) { _ in
+            for (idx, row) in prepared.enumerated() {
+                let centerY: CGFloat = (prepared.count == 1)
+                    ? 11.0
+                    : (idx == 0 ? 5.75 : 16.25)
+                let inkColor = NSColor.black.withAlphaComponent(row.alpha)
+
+                if !row.label.isEmpty {
+                    let labelY = centerY - row.labelSize.height / 2.0
+                    (row.label as NSString).draw(
+                        at: NSPoint(x: leftPad, y: labelY),
+                        withAttributes: [.font: labelFont, .foregroundColor: inkColor]
+                    )
+                }
+
+                var curX = rightColX
+                let hasVal = !row.valueText.isEmpty
+                if let symImg = row.symbolImage {
+                    let symRect = NSRect(
+                        x: curX,
+                        y: centerY - row.symbolDrawSize.height / 2.0,
+                        width: row.symbolDrawSize.width,
+                        height: row.symbolDrawSize.height
+                    )
+                    symImg.draw(
+                        in: symRect,
+                        from: .zero,
+                        operation: .sourceOver,
+                        fraction: row.alpha,
+                        respectFlipped: true,
+                        hints: nil
+                    )
+                    curX += ceil(row.symbolDrawSize.width) + (hasVal ? symGap : 0)
+                }
+                if hasVal {
+                    let valY = centerY - row.valueSize.height / 2.0
+                    (row.valueText as NSString).draw(
+                        at: NSPoint(x: curX, y: valY),
+                        withAttributes: [.font: valueFont, .foregroundColor: inkColor]
+                    )
+                }
+            }
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+}
+
+/// Menu bar extra label supporting Smart, Room-Stack, Compact-Counter, and Icon-Only styles.
 public struct MenuBarLabelView: View {
     @ObservedObject public var appModel: AppModel
     @Environment(\.openWindow) private var openWindow
@@ -29,11 +214,18 @@ public struct MenuBarLabelView: View {
 
     public var body: some View {
         let summary = appModel.menuBarSummary
-        HStack(spacing: 4) {
-            Image(systemName: summary.symbolName)
-            if let text = summary.text {
-                Text(verbatim: text)
-                    .monospacedDigit()
+        Group {
+            if !summary.stackRows.isEmpty {
+                Image(nsImage: MenuBarStackedImageRenderer.render(rows: summary.stackRows))
+                    .accessibilityLabel(summary.hoverHint)
+            } else {
+                HStack(spacing: 4) {
+                    Image(systemName: summary.symbolName)
+                    if let text = summary.text {
+                        Text(verbatim: text)
+                            .monospacedDigit()
+                    }
+                }
             }
         }
         .toolbarHoverHint(summary.hoverHint)

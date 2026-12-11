@@ -128,7 +128,7 @@
 "popover.menu.settings" = "設定…";
 "popover.menu.diagnostics" = "診断コンソール…";
 "popover.menu.open_config" = "設定ファイルを開く（config.json）";
-"popover.menu.temps_in_menubar" = "メニューバーに室温を表示";
+"popover.menu.menubar_style" = "メニューバー表示";
 "popover.menu.polling_interval" = "更新間隔";
 "popover.menu.quit" = "PolarBarを終了";
 "quick.all_heat" = "すべて暖房";
@@ -180,7 +180,11 @@
 "settings.discovery.section" = "ネットワーク検出（Bonjourとサブネット）";
 "settings.discovery.stop" = "停止";
 "settings.discovery.configured" = "登録済み";
-"settings.general.show_temps" = "メニューバーに室内温度を表示";
+"settings.general.menubar_style" = "メニューバー表示";
+"settings.general.menubar_style.smart" = "スマート（運転中のみ詳細）";
+"settings.general.menubar_style.room_stack" = "部屋スタック（2段表示）";
+"settings.general.menubar_style.compact_count" = "コンパクト（運転台数）";
+"settings.general.menubar_style.icon_only" = "アイコンのみ";
 "settings.general.polling_interval" = "更新間隔";
 "settings.general.poll_10s" = "10秒ごと";
 "settings.general.poll_15s" = "15秒ごと";
@@ -378,7 +382,7 @@
 "hint.settings.discovered_add" = "検出されたこのエアコンを設定一覧へ追加します。";
 "hint.settings.config_path" = "~/Library/Application Support/PolarBar 配下の config.json 保存先パスです。";
 "hint.settings.language" = "表示言語と数値・温度形式を日本語・ドイツ語・英語・システム設定に即座に切り替えます。";
-"hint.settings.show_temps" = "macOSメニューバーのファンアイコン横にリアルタイム室温を表示するか切り替えます。";
+"hint.settings.menubar_style" = "macOSメニューバーの表示形式を選択します（スマート：停止中はアイコンのみ／運転中は現在→設定温度、2段の部屋スタック、運転台数バッジ、アイコンのみ）。";
 "hint.settings.polling_interval" = "バックグラウンドで運転状態と温度を更新する間隔を設定します。";
 "hint.settings.always_dock" = "すべてのウィンドウを閉じた状態でもmacOS Dockにアプリアイコンを表示したままにします。";
 "hint.settings.operator_id" = "ローカルペアリング時にこのMacを識別する永続UUID（0600権限の identity.json に保存）。";

@@ -250,7 +250,7 @@ struct JapaneseLocalizationAndParityTests {
         let barPres = MenuBarSummaryPresentation(
             units: [unit],
             unitStates: [unit.id: coolingState],
-            showTempsInMenuBar: true,
+            style: .smart,
             language: .ja
         )
         #expect(containsJapaneseScript(barPres.hoverHint))
@@ -263,7 +263,7 @@ struct JapaneseLocalizationAndParityTests {
         let quickNodes = MenuBarQuickMenuSpec.buildNodes(
             anyPairedUnitPoweredOn: true,
             pairedUnitsPoweredOnCount: 1,
-            showTempsInMenuBar: true,
+            menuBarStyle: .smart,
             alwaysShowInDock: false,
             pollingInterval: 15,
             language: .ja

@@ -271,14 +271,26 @@ struct ConnectorConformanceTests {
         st.isReachable = true
         st.displayedState = ACState(power: true, mode: .cool, presetTemp: 22.0, indoorTemp: 20.0)
 
-        let summaryF = MenuBarSummaryPresentation(
+        let summaryReachedF = MenuBarSummaryPresentation(
             units: [u1],
             unitStates: [u1.id: st],
-            showTempsInMenuBar: true,
+            style: .smart,
             language: .en,
             temperatureUnit: .fahrenheit
         )
-        #expect(summaryF.text == "68°")
-        #expect(summaryF.hoverHint.contains("68 °F"))
+        #expect(summaryReachedF.text == "72° ✓")
+        #expect(summaryReachedF.hoverHint.contains("68 °F"))
+
+        var stActive = st
+        stActive.displayedState = ACState(power: true, mode: .cool, presetTemp: 22.0, compressorRunning: true, indoorTemp: 25.0)
+        let summaryActiveF = MenuBarSummaryPresentation(
+            units: [u1],
+            unitStates: [u1.id: stActive],
+            style: .smart,
+            language: .en,
+            temperatureUnit: .fahrenheit
+        )
+        #expect(summaryActiveF.text == "77°→72°")
+        #expect(summaryActiveF.hoverHint.contains("77 °F"))
     }
 }

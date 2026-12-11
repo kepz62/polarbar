@@ -251,7 +251,7 @@ public final class AppModel: ObservableObject {
     internal var isAppNapAssertionActive: Bool { sleepAssertionManager.isAppNapAssertionActive }
     internal var isIdleSleepAssertionActive: Bool { sleepAssertionManager.isIdleSleepAssertionActive }
 
-    @Published public var showTempsInMenuBar: Bool {
+    @Published public var menuBarStyle: MenuBarDisplayStyle {
         didSet { persistAppConfigIfAllowed() }
     }
 
@@ -531,7 +531,7 @@ public final class AppModel: ObservableObject {
 
         self.language = loadedConfig.language
         L10n.currentLanguage = loadedConfig.language
-        self.showTempsInMenuBar = loadedConfig.showTempsInMenuBar
+        self.menuBarStyle = loadedConfig.menuBarStyle
         self.temperatureUnit = loadedConfig.temperatureUnit
         DisplayFormatters.currentTemperatureUnit = loadedConfig.temperatureUnit
         self.riskDisclaimerAccepted = loadedConfig.riskDisclaimerAccepted
@@ -686,7 +686,9 @@ public final class AppModel: ObservableObject {
         MenuBarSummaryPresentation(
             units: units,
             unitStates: unitStates,
-            showTempsInMenuBar: showTempsInMenuBar,
+            style: menuBarStyle,
+            lastCompressorStopAtByGroup: lastCompressorStopAtByGroup,
+            now: nowProvider(),
             language: language,
             temperatureUnit: temperatureUnit
         )
@@ -976,7 +978,7 @@ public final class AppModel: ObservableObject {
         configLoadError = nil
         language = config.language
         L10n.currentLanguage = config.language
-        showTempsInMenuBar = config.showTempsInMenuBar
+        menuBarStyle = config.menuBarStyle
         temperatureUnit = config.temperatureUnit
         DisplayFormatters.currentTemperatureUnit = config.temperatureUnit
         riskDisclaimerAccepted = config.riskDisclaimerAccepted
@@ -1012,7 +1014,7 @@ public final class AppModel: ObservableObject {
         let snapshot = AppConfig(
             schemaVersion: 2,
             language: language,
-            showTempsInMenuBar: showTempsInMenuBar,
+            menuBarStyle: menuBarStyle,
             pollingIntervalSeconds: pollingInterval,
             alwaysShowInDock: alwaysShowInDock,
             verboseWireLogging: verboseWireLogging,

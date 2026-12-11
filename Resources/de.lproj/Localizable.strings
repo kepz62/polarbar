@@ -128,7 +128,7 @@
 "popover.menu.settings" = "Einstellungen…";
 "popover.menu.diagnostics" = "Diagnose-Konsole…";
 "popover.menu.open_config" = "Konfigurationsdatei (config.json) öffnen";
-"popover.menu.temps_in_menubar" = "Temperaturen in Menüleiste";
+"popover.menu.menubar_style" = "Menüleisten-Anzeige";
 "popover.menu.polling_interval" = "Abfrageintervall";
 "popover.menu.quit" = "PolarBar beenden";
 "quick.all_heat" = "Alle Heizen";
@@ -180,7 +180,11 @@
 "settings.discovery.section" = "Netzwerk-Suche (Bonjour & Subnetz)";
 "settings.discovery.stop" = "Stopp";
 "settings.discovery.configured" = "Konfiguriert";
-"settings.general.show_temps" = "Innentemperaturen in Menüleiste anzeigen";
+"settings.general.menubar_style" = "Menüleisten-Anzeige";
+"settings.general.menubar_style.smart" = "Smart (Nur wenn aktiv)";
+"settings.general.menubar_style.room_stack" = "Raum-Stapel (2-zeilig)";
+"settings.general.menubar_style.compact_count" = "Kompakt-Zähler";
+"settings.general.menubar_style.icon_only" = "Nur Symbol";
 "settings.general.polling_interval" = "Aktualisierungsintervall";
 "settings.general.poll_10s" = "Alle 10 Sekunden";
 "settings.general.poll_15s" = "Alle 15 Sekunden";
@@ -376,7 +380,7 @@
 "hint.settings.discovered_add" = "Übernimmt das gefundene Gerät direkt in Ihre App-Konfiguration.";
 "hint.settings.config_path" = "Speicherpfad der JSON-Konfiguration in ~/Library/Application Support/PolarBar.";
 "hint.settings.language" = "Wechselt App-Sprache und Zahlenformate sofort zwischen Deutsch, Englisch, Japanisch und System.";
-"hint.settings.show_temps" = "Blendet die gemessenen Raumtemperaturen neben dem Lüftersymbol in der macOS-Menüleiste ein oder aus.";
+"hint.settings.menubar_style" = "Wählt den Stil in der macOS-Menüleiste: Smart (ruhig wenn aus, Ist→Soll wenn aktiv), zweizeiliger Raum-Stapel, Kompakt-Zähler oder nur Symbol.";
 "hint.settings.polling_interval" = "Legt fest, wie oft im Hintergrund Status und Temperaturen abgerufen werden.";
 "hint.settings.always_dock" = "Zeigt das App-Symbol dauerhaft im macOS Dock an, auch wenn alle Fenster geschlossen sind.";
 "hint.settings.operator_id" = "Feste UUID dieses Macs für die lokale Kopplung (gespeichert in 0600-geschützter identity.json).";

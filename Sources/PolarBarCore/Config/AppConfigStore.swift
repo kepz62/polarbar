@@ -22,6 +22,20 @@
 
 import Foundation
 
+/// User-selectable display style for the macOS menu bar item.
+public enum MenuBarDisplayStyle: String, Codable, CaseIterable, Sendable, Identifiable {
+    /// Quiet icon when idle; mode icon + current→target (or active count) when running, and alert badge on faults.
+    case smart
+    /// Two-line compact room stack (`WZ ❄ 23°` / `SZ —`) rendered as a template menu bar image.
+    case roomStack
+    /// Minimal mode icon + count of active units (`1`, `2`, ...) when running; icon-only when idle.
+    case compactCount
+    /// Always icon-only, switching symbol dynamically for active mode, protective phases, Self-Clean, or faults.
+    case iconOnly
+
+    public var id: String { rawValue }
+}
+
 /// Root schema persisted in `config.json`.
 public struct AppConfig: Codable, Equatable, Sendable {
     /// Allowed polling intervals in seconds; arbitrary values normalize to `15`.
@@ -30,11 +44,11 @@ public struct AppConfig: Codable, Equatable, Sendable {
     /// Current configuration schema version.
     public var schemaVersion: Int
 
-    /// Active UI language (`de`, `en`, or `system`).
+    /// Active UI language (`de`, `en`, `ja`, or `system`).
     public var language: AppLanguage
 
-    /// Whether indoor temperatures appear beside the menu bar icon.
-    public var showTempsInMenuBar: Bool
+    /// Display style for the macOS menu bar extra item (`.smart` by default).
+    public var menuBarStyle: MenuBarDisplayStyle
 
     /// Background polling interval in seconds (`10`, `15`, or `30`).
     public var pollingIntervalSeconds: Int
@@ -70,7 +84,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public init(
         schemaVersion: Int = 2,
         language: AppLanguage = .system,
-        showTempsInMenuBar: Bool = true,
+        menuBarStyle: MenuBarDisplayStyle = .smart,
         pollingIntervalSeconds: Int = 15,
         alwaysShowInDock: Bool = false,
         verboseWireLogging: Bool = false,
@@ -84,7 +98,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     ) {
         self.schemaVersion = schemaVersion
         self.language = language
-        self.showTempsInMenuBar = showTempsInMenuBar
+        self.menuBarStyle = menuBarStyle
         self.pollingIntervalSeconds = Self.normalizedPollingInterval(pollingIntervalSeconds)
         self.alwaysShowInDock = alwaysShowInDock
         self.verboseWireLogging = verboseWireLogging
@@ -100,6 +114,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case schemaVersion
         case language
+        case menuBarStyle
         case showTempsInMenuBar
         case pollingIntervalSeconds
         case alwaysShowInDock
@@ -113,12 +128,18 @@ public struct AppConfig: Codable, Equatable, Sendable {
         case units
     }
 
-    /// Decodes `AppConfig`, falling back to hardened defaults for any omitted keys.
+    /// Decodes `AppConfig`, falling back to hardened defaults and migrating legacy `showTempsInMenuBar`.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 2
         self.language = try container.decodeIfPresent(AppLanguage.self, forKey: .language) ?? .system
-        self.showTempsInMenuBar = try container.decodeIfPresent(Bool.self, forKey: .showTempsInMenuBar) ?? true
+        if let explicitStyle = try container.decodeIfPresent(MenuBarDisplayStyle.self, forKey: .menuBarStyle) {
+            self.menuBarStyle = explicitStyle
+        } else if let legacyShowTemps = try container.decodeIfPresent(Bool.self, forKey: .showTempsInMenuBar) {
+            self.menuBarStyle = legacyShowTemps ? .smart : .iconOnly
+        } else {
+            self.menuBarStyle = .smart
+        }
         let rawInterval = try container.decodeIfPresent(Int.self, forKey: .pollingIntervalSeconds) ?? 15
         self.pollingIntervalSeconds = Self.normalizedPollingInterval(rawInterval)
         self.alwaysShowInDock = try container.decodeIfPresent(Bool.self, forKey: .alwaysShowInDock) ?? false
@@ -131,6 +152,24 @@ public struct AppConfig: Codable, Equatable, Sendable {
         self.temperatureUnit = try container.decodeIfPresent(TemperatureDisplayUnit.self, forKey: .temperatureUnit) ?? .celsius
         self.riskDisclaimerAccepted = try container.decodeIfPresent(Bool.self, forKey: .riskDisclaimerAccepted) ?? false
         self.units = try container.decodeIfPresent([ACUnitConfig].self, forKey: .units) ?? []
+    }
+
+    /// Encodes `AppConfig` persisting `menuBarStyle` cleanly without re-emitting deprecated `showTempsInMenuBar`.
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(schemaVersion, forKey: .schemaVersion)
+        try container.encode(language, forKey: .language)
+        try container.encode(menuBarStyle, forKey: .menuBarStyle)
+        try container.encode(pollingIntervalSeconds, forKey: .pollingIntervalSeconds)
+        try container.encode(alwaysShowInDock, forKey: .alwaysShowInDock)
+        try container.encode(verboseWireLogging, forKey: .verboseWireLogging)
+        try container.encode(homeKitEnabled, forKey: .homeKitEnabled)
+        try container.encode(homeKitPort, forKey: .homeKitPort)
+        try container.encode(preventSleepWhenHomeKitActive, forKey: .preventSleepWhenHomeKitActive)
+        try container.encode(homeKitExposeOutdoorSensors, forKey: .homeKitExposeOutdoorSensors)
+        try container.encode(temperatureUnit, forKey: .temperatureUnit)
+        try container.encode(riskDisclaimerAccepted, forKey: .riskDisclaimerAccepted)
+        try container.encode(units, forKey: .units)
     }
 
     /// Clamps arbitrary intervals to `{10, 15, 30}`, defaulting to `15`.

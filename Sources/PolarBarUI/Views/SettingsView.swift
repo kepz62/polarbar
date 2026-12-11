@@ -520,8 +520,13 @@ public struct SettingsView: View {
                 }
                 .hoverHint(L10n.string("hint.settings.temp_unit"))
 
-                Toggle(L10n.string("settings.general.show_temps"), isOn: $appModel.showTempsInMenuBar)
-                    .hoverHint(L10n.string("hint.settings.show_temps"))
+                Picker(L10n.string("settings.general.menubar_style"), selection: $appModel.menuBarStyle) {
+                    Text(L10n.string("settings.general.menubar_style.smart")).tag(MenuBarDisplayStyle.smart)
+                    Text(L10n.string("settings.general.menubar_style.room_stack")).tag(MenuBarDisplayStyle.roomStack)
+                    Text(L10n.string("settings.general.menubar_style.compact_count")).tag(MenuBarDisplayStyle.compactCount)
+                    Text(L10n.string("settings.general.menubar_style.icon_only")).tag(MenuBarDisplayStyle.iconOnly)
+                }
+                .hoverHint(L10n.string("hint.settings.menubar_style"))
 
                 Picker(L10n.string("settings.general.polling_interval"), selection: $appModel.pollingInterval) {
                     Text(L10n.string("settings.general.poll_10s")).tag(10)

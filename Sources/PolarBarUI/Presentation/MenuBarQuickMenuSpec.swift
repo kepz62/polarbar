@@ -19,7 +19,7 @@ import PolarBarCore
 public enum MenuBarQuickActionID: Equatable, Hashable, Sendable {
     case refreshAll
     case turnAllOff(requiresConfirmation: Bool)
-    case toggleTempsInMenuBar
+    case setMenuBarStyle(MenuBarDisplayStyle)
     case toggleAlwaysShowInDock
     case setPollingInterval(Int)
     case setLanguage(AppLanguage)
@@ -44,7 +44,7 @@ public enum MenuBarQuickMenuSpec {
     public static func buildNodes(
         anyPairedUnitPoweredOn: Bool,
         pairedUnitsPoweredOnCount: Int,
-        showTempsInMenuBar: Bool,
+        menuBarStyle: MenuBarDisplayStyle,
         alwaysShowInDock: Bool,
         pollingInterval: Int,
         language: AppLanguage
@@ -71,10 +71,30 @@ public enum MenuBarQuickMenuSpec {
 
         nodes.append(.separator)
         nodes.append(
-            .toggle(
-                title: L10n.string("popover.menu.temps_in_menubar", language: language),
-                isOn: showTempsInMenuBar,
-                action: .toggleTempsInMenuBar
+            .submenu(
+                title: L10n.string("popover.menu.menubar_style", language: language),
+                children: [
+                    .toggle(
+                        title: L10n.string("settings.general.menubar_style.smart", language: language),
+                        isOn: menuBarStyle == .smart,
+                        action: .setMenuBarStyle(.smart)
+                    ),
+                    .toggle(
+                        title: L10n.string("settings.general.menubar_style.room_stack", language: language),
+                        isOn: menuBarStyle == .roomStack,
+                        action: .setMenuBarStyle(.roomStack)
+                    ),
+                    .toggle(
+                        title: L10n.string("settings.general.menubar_style.compact_count", language: language),
+                        isOn: menuBarStyle == .compactCount,
+                        action: .setMenuBarStyle(.compactCount)
+                    ),
+                    .toggle(
+                        title: L10n.string("settings.general.menubar_style.icon_only", language: language),
+                        isOn: menuBarStyle == .iconOnly,
+                        action: .setMenuBarStyle(.iconOnly)
+                    )
+                ]
             )
         )
         nodes.append(
@@ -226,7 +246,7 @@ public enum MenuBarQuickMenuSpec {
         return buildNodes(
             anyPairedUnitPoweredOn: appModel.anyPairedUnitPoweredOn,
             pairedUnitsPoweredOnCount: appModel.pairedUnitsPoweredOnCount,
-            showTempsInMenuBar: appModel.showTempsInMenuBar,
+            menuBarStyle: appModel.menuBarStyle,
             alwaysShowInDock: appModel.alwaysShowInDock,
             pollingInterval: appModel.pollingInterval,
             language: appModel.language
@@ -271,8 +291,8 @@ public enum MenuBarQuickMenuCoordinator {
                     appModel.turnAllOff()
                 }
             }
-        case .toggleTempsInMenuBar:
-            appModel.showTempsInMenuBar.toggle()
+        case .setMenuBarStyle(let style):
+            appModel.menuBarStyle = style
         case .toggleAlwaysShowInDock:
             appModel.alwaysShowInDock.toggle()
         case .setPollingInterval(let seconds):

@@ -95,19 +95,19 @@ struct HoverHintsAndPopoverTests {
             makeUnit(name: "Raum \(idx)", host: "192.0.2.\(10 + idx)", airconId: "aa000000000\(idx)")
         }
 
-        let summary0 = MenuBarSummaryPresentation(units: [], unitStates: [:], showTempsInMenuBar: true)
+        let summary0 = MenuBarSummaryPresentation(units: [], unitStates: [:], style: .smart)
         #expect(summary0.usesScrollContainer == false)
 
-        let summary1 = MenuBarSummaryPresentation(units: Array(units.prefix(1)), unitStates: [:], showTempsInMenuBar: true)
+        let summary1 = MenuBarSummaryPresentation(units: Array(units.prefix(1)), unitStates: [:], style: .smart)
         #expect(summary1.usesScrollContainer == false)
 
-        let summary2 = MenuBarSummaryPresentation(units: Array(units.prefix(2)), unitStates: [:], showTempsInMenuBar: true)
+        let summary2 = MenuBarSummaryPresentation(units: Array(units.prefix(2)), unitStates: [:], style: .smart)
         #expect(summary2.usesScrollContainer == false)
 
-        let summary3 = MenuBarSummaryPresentation(units: Array(units.prefix(3)), unitStates: [:], showTempsInMenuBar: true)
+        let summary3 = MenuBarSummaryPresentation(units: Array(units.prefix(3)), unitStates: [:], style: .smart)
         #expect(summary3.usesScrollContainer == true)
 
-        let summary4 = MenuBarSummaryPresentation(units: units, unitStates: [:], showTempsInMenuBar: true)
+        let summary4 = MenuBarSummaryPresentation(units: units, unitStates: [:], style: .smart)
         #expect(summary4.usesScrollContainer == true)
     }
 
@@ -509,7 +509,7 @@ struct HoverHintsAndPopoverTests {
             #expect(slotHints.allSatisfy { $0.count >= 15 })
 
             // MenuBarSummaryPresentation hints
-            let emptyBar = MenuBarSummaryPresentation(units: [], unitStates: [:], showTempsInMenuBar: true, language: lang)
+            let emptyBar = MenuBarSummaryPresentation(units: [], unitStates: [:], style: .smart, language: lang)
             #expect(emptyBar.hoverHint.count >= 15)
 
             var st1 = UnitViewState(config: u1)
@@ -522,7 +522,7 @@ struct HoverHintsAndPopoverTests {
             let activeBar = MenuBarSummaryPresentation(
                 units: [u1, u2],
                 unitStates: [u1.id: st1, u2.id: st2],
-                showTempsInMenuBar: true,
+                style: .smart,
                 language: lang
             )
             #expect(activeBar.hoverHint.count >= 15)

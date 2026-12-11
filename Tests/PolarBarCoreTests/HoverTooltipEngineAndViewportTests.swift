@@ -5,6 +5,7 @@
 // geometry clamping/flipping, conditional 1 Hz countdown gating on unit cards,
 // and DashboardLayoutMetrics minimum/default viewport heights.
 
+import AppKit
 import CoreGraphics
 import Foundation
 import Testing
@@ -273,5 +274,146 @@ struct HoverTooltipEngineAndViewportTests {
         let twoUnits = DashboardLayoutMetrics.metrics(forUnitCount: 2)
         #expect(twoUnits.minContentWidth == 818)
         #expect(twoUnits.defaultContentWidth == 880)
+    }
+
+    // MARK: - 4. Regression: Tooltip Panel Must Not Self-Dismiss on Occlusion Notification
+
+    @Test("shouldDismissForNotification ignores tooltip NSPanel self-occlusion, unrelated windows, and visible host transitions")
+    @MainActor
+    func notificationFilterPreventsSelfDismissal() {
+        let hostWindow = NSWindow(
+            contentRect: CGRect(x: 100, y: 100, width: 300, height: 200),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: true
+        )
+        let otherWindow = NSWindow(
+            contentRect: CGRect(x: 450, y: 100, width: 300, height: 200),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: true
+        )
+        let tooltipPanel = NSPanel(
+            contentRect: CGRect(x: 120, y: 80, width: 180, height: 32),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: true
+        )
+
+        // 1. Tooltip panel's own didChangeOcclusionStateNotification on orderFrontRegardless -> MUST NOT dismiss!
+        #expect(
+            HoverTooltipController.shouldDismissForNotification(
+                name: NSWindow.didChangeOcclusionStateNotification,
+                objectWindow: tooltipPanel,
+                tooltipPanel: tooltipPanel,
+                hostWindow: hostWindow,
+                isObjectWindowVisibleInOcclusionState: true
+            ) == false
+        )
+        #expect(
+            HoverTooltipController.shouldDismissForNotification(
+                name: NSWindow.didChangeOcclusionStateNotification,
+                objectWindow: tooltipPanel,
+                tooltipPanel: tooltipPanel,
+                hostWindow: hostWindow,
+                isObjectWindowVisibleInOcclusionState: false
+            ) == false
+        )
+
+        // 2. Host window remaining visible during occlusion notification -> MUST NOT dismiss!
+        #expect(
+            HoverTooltipController.shouldDismissForNotification(
+                name: NSWindow.didChangeOcclusionStateNotification,
+                objectWindow: hostWindow,
+                tooltipPanel: tooltipPanel,
+                hostWindow: hostWindow,
+                isObjectWindowVisibleInOcclusionState: true
+            ) == false
+        )
+
+        // 3. Host window becoming genuinely hidden/occluded -> MUST dismiss!
+        #expect(
+            HoverTooltipController.shouldDismissForNotification(
+                name: NSWindow.didChangeOcclusionStateNotification,
+                objectWindow: hostWindow,
+                tooltipPanel: tooltipPanel,
+                hostWindow: hostWindow,
+                isObjectWindowVisibleInOcclusionState: false
+            ) == true
+        )
+
+        // 4. Unrelated window resigning key or closing -> MUST NOT dismiss!
+        #expect(
+            HoverTooltipController.shouldDismissForNotification(
+                name: NSWindow.didResignKeyNotification,
+                objectWindow: otherWindow,
+                tooltipPanel: tooltipPanel,
+                hostWindow: hostWindow
+            ) == false
+        )
+
+        // 5. Host window resigning key or closing, or app resigning active -> MUST dismiss!
+        #expect(
+            HoverTooltipController.shouldDismissForNotification(
+                name: NSWindow.didResignKeyNotification,
+                objectWindow: hostWindow,
+                tooltipPanel: tooltipPanel,
+                hostWindow: hostWindow
+            ) == true
+        )
+        #expect(
+            HoverTooltipController.shouldDismissForNotification(
+                name: NSWindow.willCloseNotification,
+                objectWindow: hostWindow,
+                tooltipPanel: tooltipPanel,
+                hostWindow: hostWindow
+            ) == true
+        )
+        #expect(
+            HoverTooltipController.shouldDismissForNotification(
+                name: NSApplication.didResignActiveNotification,
+                objectWindow: nil,
+                tooltipPanel: tooltipPanel,
+                hostWindow: hostWindow
+            ) == true
+        )
+    }
+
+    @Test("Live HoverTooltipController keeps tooltip panel visible across AppKit occlusion runloop ticks")
+    @MainActor
+    func liveTooltipControllerStaysVisibleAfterOrderFront() async throws {
+        _ = NSApplication.shared
+        let fixedPointer = CGPoint(x: 240, y: 240)
+        let controller = HoverTooltipController(mouseLocationProvider: { fixedPointer })
+        defer { controller.teardown() }
+
+        let hostRect = CGRect(x: 140, y: 140, width: 200, height: 200)
+        let hostWindow = NSWindow(
+            contentRect: hostRect,
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        hostWindow.orderFrontRegardless()
+        defer { hostWindow.orderOut(nil) }
+
+        // Allow initial hostWindow presentation notifications to settle before hovering.
+        try await Task.sleep(for: .milliseconds(80))
+
+        let anchorFrame = CGRect(x: 210, y: 225, width: 60, height: 30)
+        let entryID = UUID()
+        controller.mouseEntered(
+            id: entryID,
+            text: "Persistent tooltip regression check",
+            screenFrame: anchorFrame,
+            hostWindow: hostWindow
+        )
+
+        // Wait well past the 320 ms cold delay + WindowServer NSPanel occlusion notification delivery.
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(controller.isPanelVisible == true)
+
+        controller.mouseExited(id: entryID)
+        #expect(controller.isPanelVisible == false)
     }
 }

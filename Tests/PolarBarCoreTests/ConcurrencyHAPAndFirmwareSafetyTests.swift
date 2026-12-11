@@ -1707,7 +1707,7 @@ struct ConcurrencyHAPAndFirmwareSafetyTests {
         stDiff.isReachable = true
         stDiff.snapshot = UnitSnapshot(state: confirmedOn, airconId: uRun.airconId, isPaired: true, usedScheme: "https", fetchedAt: clock.now())
         stDiff.displayedState = optimisticOff
-        let mb = MenuBarSummaryPresentation(units: [uRun], unitStates: [uRun.id: stDiff], showTempsInMenuBar: true)
+        let mb = MenuBarSummaryPresentation(units: [uRun], unitStates: [uRun.id: stDiff], style: .smart)
         #expect(mb.anyPoweredOn == true)
     }
 

@@ -128,7 +128,7 @@
 "popover.menu.settings" = "Settings…";
 "popover.menu.diagnostics" = "Debug Console…";
 "popover.menu.open_config" = "Open Configuration File (config.json)";
-"popover.menu.temps_in_menubar" = "Temperatures in Menu Bar";
+"popover.menu.menubar_style" = "Menu Bar Display";
 "popover.menu.polling_interval" = "Polling Interval";
 "popover.menu.quit" = "Quit PolarBar";
 "quick.all_heat" = "All Heat";
@@ -180,7 +180,11 @@
 "settings.discovery.section" = "Network Discovery (Bonjour & Subnet)";
 "settings.discovery.stop" = "Stop";
 "settings.discovery.configured" = "Configured";
-"settings.general.show_temps" = "Show indoor temperatures in menu bar";
+"settings.general.menubar_style" = "Menu bar display";
+"settings.general.menubar_style.smart" = "Smart (Active Only)";
+"settings.general.menubar_style.room_stack" = "Room Stack (2-Line)";
+"settings.general.menubar_style.compact_count" = "Compact Counter";
+"settings.general.menubar_style.icon_only" = "Icon Only";
 "settings.general.polling_interval" = "Refresh interval";
 "settings.general.poll_10s" = "Every 10 seconds";
 "settings.general.poll_15s" = "Every 15 seconds";
@@ -376,7 +380,7 @@
 "hint.settings.discovered_add" = "Adds this discovered air conditioner to your configuration.";
 "hint.settings.config_path" = "Storage path of config.json inside ~/Library/Application Support/PolarBar.";
 "hint.settings.language" = "Switches UI text and number formatting between English, German, Japanese, and System.";
-"hint.settings.show_temps" = "Shows or hides live room temperatures next to the fan icon in the macOS menu bar.";
+"hint.settings.menubar_style" = "Chooses the macOS menu bar item style: Smart (quiet when off, current→target when active), two-line Room Stack, Compact Counter, or Icon Only.";
 "hint.settings.polling_interval" = "Sets how often background polling reads unit temperatures and status.";
 "hint.settings.always_dock" = "Keeps the app icon visible in the macOS Dock even when all windows are closed.";
 "hint.settings.operator_id" = "Persistent UUID identifying this Mac during local pairing (saved in 0600 identity.json).";

@@ -131,7 +131,7 @@ struct AppModelTests {
 
         #expect(model.configLoadError != nil)
         // Mutating preferences while malformed must NOT overwrite broken config.json.
-        model.showTempsInMenuBar = false
+        model.menuBarStyle = .iconOnly
         #expect(try Data(contentsOf: configURL) == brokenBytes)
 
         // Fix file on disk and reload.

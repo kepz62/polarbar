@@ -85,7 +85,7 @@ struct MenuBarRightClickMenuTests {
         let nodes0 = MenuBarQuickMenuSpec.buildNodes(
             anyPairedUnitPoweredOn: false,
             pairedUnitsPoweredOnCount: 0,
-            showTempsInMenuBar: true,
+            menuBarStyle: .smart,
             alwaysShowInDock: false,
             pollingInterval: 15,
             language: .de
@@ -94,7 +94,12 @@ struct MenuBarRightClickMenuTests {
         #expect(nodes0 == [
             .action(title: "Jetzt aktualisieren", action: .refreshAll, keyEquivalent: "", isDestructive: false),
             .separator,
-            .toggle(title: "Temperaturen in Menüleiste", isOn: true, action: .toggleTempsInMenuBar),
+            .submenu(title: "Menüleisten-Anzeige", children: [
+                .toggle(title: "Smart (Nur wenn aktiv)", isOn: true, action: .setMenuBarStyle(.smart)),
+                .toggle(title: "Raum-Stapel (2-zeilig)", isOn: false, action: .setMenuBarStyle(.roomStack)),
+                .toggle(title: "Kompakt-Zähler", isOn: false, action: .setMenuBarStyle(.compactCount)),
+                .toggle(title: "Nur Symbol", isOn: false, action: .setMenuBarStyle(.iconOnly))
+            ]),
             .toggle(title: "Immer im Dock anzeigen", isOn: false, action: .toggleAlwaysShowInDock),
             .submenu(title: "Abfrageintervall", children: [
                 .toggle(title: "Alle 10 Sekunden", isOn: false, action: .setPollingInterval(10)),
@@ -119,7 +124,7 @@ struct MenuBarRightClickMenuTests {
         let nodes1 = MenuBarQuickMenuSpec.buildNodes(
             anyPairedUnitPoweredOn: true,
             pairedUnitsPoweredOnCount: 1,
-            showTempsInMenuBar: true,
+            menuBarStyle: .smart,
             alwaysShowInDock: false,
             pollingInterval: 15,
             language: .de
@@ -130,7 +135,7 @@ struct MenuBarRightClickMenuTests {
         let nodes2En = MenuBarQuickMenuSpec.buildNodes(
             anyPairedUnitPoweredOn: true,
             pairedUnitsPoweredOnCount: 2,
-            showTempsInMenuBar: false,
+            menuBarStyle: .iconOnly,
             alwaysShowInDock: true,
             pollingInterval: 30,
             language: .en
@@ -139,7 +144,12 @@ struct MenuBarRightClickMenuTests {
             .action(title: "Refresh Now", action: .refreshAll, keyEquivalent: "", isDestructive: false),
             .action(title: "All Off…", action: .turnAllOff(requiresConfirmation: true), keyEquivalent: "", isDestructive: false),
             .separator,
-            .toggle(title: "Temperatures in Menu Bar", isOn: false, action: .toggleTempsInMenuBar),
+            .submenu(title: "Menu Bar Display", children: [
+                .toggle(title: "Smart (Active Only)", isOn: false, action: .setMenuBarStyle(.smart)),
+                .toggle(title: "Room Stack (2-Line)", isOn: false, action: .setMenuBarStyle(.roomStack)),
+                .toggle(title: "Compact Counter", isOn: false, action: .setMenuBarStyle(.compactCount)),
+                .toggle(title: "Icon Only", isOn: true, action: .setMenuBarStyle(.iconOnly))
+            ]),
             .toggle(title: "Always show in Dock", isOn: true, action: .toggleAlwaysShowInDock),
             .submenu(title: "Polling Interval", children: [
                 .toggle(title: "Every 10 seconds", isOn: false, action: .setPollingInterval(10)),
@@ -190,7 +200,7 @@ struct MenuBarRightClickMenuTests {
         )
         try configStore.save(AppConfig(
             language: .de,
-            showTempsInMenuBar: true,
+            menuBarStyle: .smart,
             pollingIntervalSeconds: 15,
             alwaysShowInDock: false,
             verboseWireLogging: false,
@@ -222,8 +232,9 @@ struct MenuBarRightClickMenuTests {
         let separators = menu.items.filter(\.isSeparatorItem)
         #expect(separators.count == 3)
 
-        let tempsItem = try #require(menu.item(withTitle: "Temperaturen in Menüleiste"))
-        #expect(tempsItem.state == .on)
+        let styleSubmenu = try #require(menu.item(withTitle: "Menüleisten-Anzeige")?.submenu)
+        #expect(styleSubmenu.items.count == 4)
+        #expect(styleSubmenu.item(withTitle: "Smart (Nur wenn aktiv)")?.state == .on)
 
         let dockItem = try #require(menu.item(withTitle: "Immer im Dock anzeigen"))
         #expect(dockItem.state == .off)
@@ -253,8 +264,9 @@ struct MenuBarRightClickMenuTests {
             _ = target.perform(action, with: item)
         }
 
-        try invokeItem(tempsItem)
-        #expect(model.showTempsInMenuBar == false)
+        let stackStyleItem = try #require(styleSubmenu.item(withTitle: "Raum-Stapel (2-zeilig)"))
+        try invokeItem(stackStyleItem)
+        #expect(model.menuBarStyle == .roomStack)
 
         try invokeItem(dockItem)
         #expect(model.alwaysShowInDock == true)

@@ -32,7 +32,7 @@ struct AppConfigStoreTests {
         #expect(config.schemaVersion == 2)
         #expect(config.language == .system)
         #expect(config.riskDisclaimerAccepted == false)
-        #expect(config.showTempsInMenuBar == true)
+        #expect(config.menuBarStyle == .smart)
         #expect(config.pollingIntervalSeconds == 15)
         #expect(config.alwaysShowInDock == false)
         #expect(config.verboseWireLogging == false)
@@ -124,6 +124,33 @@ struct AppConfigStoreTests {
 
         let afterBytes = try Data(contentsOf: target)
         #expect(afterBytes == brokenBytes)
+    }
+
+    @Test("Migrates legacy showTempsInMenuBar JSON to smart/iconOnly and round-trips all MenuBarDisplayStyle cases")
+    func menuBarDisplayStyleMigrationAndRoundTrip() throws {
+        let dir = try makeTempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let falseURL = dir.appendingPathComponent("legacy-false.json")
+        try POSIXSafeFileIO.writeAtomicFile0600(Data(#"{"showTempsInMenuBar": false}"#.utf8), to: falseURL)
+        let loadedFalse = try AppConfigStore(fileURL: falseURL).load()
+        #expect(loadedFalse.menuBarStyle == .iconOnly)
+
+        let trueURL = dir.appendingPathComponent("legacy-true.json")
+        try POSIXSafeFileIO.writeAtomicFile0600(Data(#"{"showTempsInMenuBar": true}"#.utf8), to: trueURL)
+        let loadedTrue = try AppConfigStore(fileURL: trueURL).load()
+        #expect(loadedTrue.menuBarStyle == .smart)
+
+        for style in MenuBarDisplayStyle.allCases {
+            let roundTripURL = dir.appendingPathComponent("style-\(style.rawValue).json")
+            let store = AppConfigStore(fileURL: roundTripURL)
+            try store.save(AppConfig(menuBarStyle: style))
+            let rawJSON = try String(contentsOf: roundTripURL, encoding: .utf8)
+            #expect(rawJSON.contains("\"menuBarStyle\" : \"\(style.rawValue)\""))
+            #expect(!rawJSON.contains("showTempsInMenuBar"))
+            let reloaded = try store.loadExisting()
+            #expect(reloaded.menuBarStyle == style)
+        }
     }
 
     @Test("Sources and Tests contain zero hardcoded personal IPs, MACs, UUIDs, or room names")
