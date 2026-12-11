@@ -93,6 +93,9 @@ if [[ "$BUILD_CONFIG" == "release" ]]; then
 fi
 cp "$REPO_ROOT/Resources/Info.plist" "$CONTENTS_DIR/Info.plist"
 cp "$REPO_ROOT/Resources/AppIcon.icns" "$RESOURCES_DIR/AppIcon.icns"
+cp "$REPO_ROOT/LICENSE" "$RESOURCES_DIR/LICENSE"
+cp "$REPO_ROOT/NOTICE" "$RESOURCES_DIR/NOTICE"
+cp "$REPO_ROOT/ACKNOWLEDGMENTS.md" "$RESOURCES_DIR/ACKNOWLEDGMENTS.md"
 cp -R "$REPO_ROOT/Resources/de.lproj" "$RESOURCES_DIR/de.lproj"
 cp -R "$REPO_ROOT/Resources/en.lproj" "$RESOURCES_DIR/en.lproj"
 cp -R "$REPO_ROOT/Resources/ja.lproj" "$RESOURCES_DIR/ja.lproj"

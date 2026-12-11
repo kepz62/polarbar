@@ -19,6 +19,11 @@
 //     silently coercing corruption into `.auto` or motorized `Swing (0)`.
 //   - Preserve firmware 025 RECEIVE-block CRC exception (firmware 025 computes
 //     the incoming RECEIVE trailer starting 2 bytes early on `getAirconStat`).
+//
+// Clean-Room Interoperability References (see ACKNOWLEDGMENTS.md):
+//   - Wire frame structure, TLV tags, and CRC-16/CCITT-FALSE cross-checked
+//     against `Mitsubishi-WF-RAC-Integration` (`jeatheak`, `blues-sechseck`)
+//     and `MHI-AC-Ctrl` (`absalom-muc`), plus SRK-T / RKW502A200* manuals.
 // ============================================================================
 
 import Foundation

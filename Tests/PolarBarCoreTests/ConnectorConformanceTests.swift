@@ -36,6 +36,22 @@ public enum ConnectorConformanceHarness {
         if defaultCaps.horizontalVaneCount == 0 {
             #expect(defaultCaps.supports3DAuto == false)
         }
+
+        for item in connector.sourceAttributions {
+            #expect(!item.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!item.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!item.authorsOrIssuer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!item.licenseOrKindBadge.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            for lang in [AppLanguage.de, .en, .ja] {
+                let summary = L10n.string(item.summaryLocalizationKey, language: lang)
+                #expect(summary != item.summaryLocalizationKey)
+                #expect(!summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            for link in item.links {
+                #expect(!link.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                #expect(link.url.scheme?.lowercased() == "https")
+            }
+        }
     }
 
     public static func assertSessionSerializationAndEmergencyOff(
@@ -292,5 +308,82 @@ struct ConnectorConformanceTests {
         )
         #expect(summaryActiveF.text == "77°→72°")
         #expect(summaryActiveF.hoverHint.contains("77 °F"))
+    }
+
+    @Test("SourceAttributionCatalog, CLI credits, and repository attribution docs cover all upstream sources across de, en, and ja")
+    func sourceAttributionCatalogAndRepoDocumentsParity() throws {
+        let sections = SourceAttributionCatalog.sections(registry: ACConnectorRegistry(connectors: [LocalRACConnector()]))
+        #expect(sections.map(\.category) == [.protocolAndFirmware, .hardwareAndSafety, .homeKitAndStandards])
+
+        let allItems = sections.flatMap(\.items)
+        #expect(allItems.count == 7)
+        let ids = Set(allItems.map(\.id))
+        #expect(ids.contains("mitsubishi-wf-rac-integration"))
+        #expect(ids.contains("mhi-ac-ctrl"))
+        #expect(ids.contains("iobroker-openhab-wfrac"))
+        #expect(ids.contains("published-hvac-technical-manuals"))
+        #expect(ids.contains("apple-hap-ip-r2"))
+        #expect(ids.contains("apple-homekit-adk"))
+        #expect(ids.contains("ietf-rfcs"))
+
+        for section in sections {
+            for lang in [AppLanguage.de, .en, .ja] {
+                let catTitle = L10n.string(section.category.titleLocalizationKey, language: lang)
+                #expect(catTitle != section.category.titleLocalizationKey)
+                #expect(!catTitle.isEmpty)
+            }
+            for item in section.items {
+                #expect(!item.links.isEmpty)
+                for link in item.links {
+                    #expect(link.url.scheme == "https")
+                }
+            }
+        }
+
+        // Verify invariant-English CLI --help credits block:
+        #expect(CLIArgumentParser.usageText.contains("CREDITS & SOURCES:"))
+        #expect(CLIArgumentParser.usageText.contains("Mitsubishi-WF-RAC-Integration"))
+        #expect(CLIArgumentParser.usageText.contains("MHI-AC-Ctrl"))
+        #expect(CLIArgumentParser.usageText.contains("HomeKitADK"))
+        #expect(CLIArgumentParser.usageText.contains("ACKNOWLEDGMENTS.md"))
+
+        // Verify repo root ACKNOWLEDGMENTS.md, NOTICE, and README.md cite the key upstream sources:
+        let repoRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+
+        let acknowledgments = try String(
+            contentsOf: repoRoot.appendingPathComponent("ACKNOWLEDGMENTS.md"),
+            encoding: .utf8
+        )
+        let notice = try String(
+            contentsOf: repoRoot.appendingPathComponent("NOTICE"),
+            encoding: .utf8
+        )
+        let readme = try String(
+            contentsOf: repoRoot.appendingPathComponent("README.md"),
+            encoding: .utf8
+        )
+
+        for expectedURL in [
+            "https://github.com/blues-sechseck/Mitsubishi-WF-RAC-Integration",
+            "https://github.com/jeatheak/Mitsubishi-WF-RAC-Integration",
+            "https://github.com/absalom-muc/MHI-AC-Ctrl",
+            "https://github.com/hacki11/ioBroker.mhi-wfrac",
+            "https://github.com/openhab/openhab-addons",
+            "https://github.com/apple/HomeKitADK",
+            "https://github.com/homebridge/fast-srp-hap",
+            "https://www.rfc-editor.org/rfc/rfc5054"
+        ] {
+            #expect(acknowledgments.contains(expectedURL), "ACKNOWLEDGMENTS.md missing \(expectedURL)")
+        }
+
+        #expect(notice.contains("ACKNOWLEDGMENTS.md"))
+        #expect(notice.contains("blues-sechseck/Mitsubishi-WF-RAC-Integration"))
+        #expect(notice.contains("absalom-muc/MHI-AC-Ctrl"))
+        #expect(notice.contains("apple/HomeKitADK"))
+        #expect(readme.contains("ACKNOWLEDGMENTS.md"))
+        #expect(readme.contains("Mitsubishi-WF-RAC-Integration"))
     }
 }

@@ -17,6 +17,18 @@ import PolarBarCore
 import PolarBarUI
 import SwiftUI
 
+/// Child View providing `PolarBar -> About PolarBar` via `@Environment(\.openWindow)`.
+private struct AppAboutCommandButton: View {
+    @ObservedObject var appModel: AppModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button(L10n.string("menu.about_polarbar")) {
+            appModel.presentSettings(tab: .about, using: openWindow)
+        }
+    }
+}
+
 /// Child View providing `⌘,` Settings menu shortcut via `@Environment(\.openWindow)`.
 private struct AppSettingsCommandButton: View {
     @ObservedObject var appModel: AppModel
@@ -71,6 +83,9 @@ struct PolarBarApp: App {
         }
         .defaultSize(width: 620, height: 560)
         .commands {
+            CommandGroup(replacing: .appInfo) {
+                AppAboutCommandButton(appModel: appModel)
+            }
             CommandGroup(replacing: .appSettings) {
                 AppSettingsCommandButton(appModel: appModel)
             }

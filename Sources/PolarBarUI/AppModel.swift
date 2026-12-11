@@ -156,6 +156,15 @@ public struct HomeKitBridgedAccessoryInfo: Identifiable, Equatable, Sendable {
     }
 }
 
+/// Selectable tab identifiers in the unified Settings window (`⌘,`).
+public enum SettingsTabID: String, Hashable, Sendable {
+    case units
+    case general
+    case pairing
+    case homeKit
+    case about
+}
+
 /// Main-actor coordinator for all split-AC units, preferences, polling, and discovery.
 @MainActor
 public final class AppModel: ObservableObject {
@@ -170,6 +179,7 @@ public final class AppModel: ObservableObject {
     @Published public var lastGlobalRefresh: Date?
     @Published public var diagnosticLogs: [DiagnosticLogEntry] = []
     @Published public var pendingHostChanges: [UUID: PendingHostChange] = [:]
+    @Published public var requestedSettingsTab: SettingsTabID?
 
     @Published public var configLoadError: String?
     @Published public var shouldAutoOpenDashboardOnLaunch: Bool = false
@@ -753,6 +763,24 @@ public final class AppModel: ObservableObject {
             }
             app.activate(ignoringOtherApps: true)
         }
+    }
+
+    /// Opens the Settings window (`⌘,`) and optionally switches directly to a specific tab (such as `.about`).
+    public func presentSettings(
+        tab: SettingsTabID? = nil,
+        using openWindow: OpenWindowAction,
+        dismissingPopoverWindow: NSWindow? = nil,
+        dismissMenuBarPopover: Bool = false
+    ) {
+        if let tab {
+            requestedSettingsTab = tab
+        }
+        presentWindow(
+            id: "settings",
+            using: openWindow,
+            dismissingPopoverWindow: dismissingPopoverWindow,
+            dismissMenuBarPopover: dismissMenuBarPopover
+        )
     }
 
     /// Activates the app, optionally dismisses the floating `MenuBarExtra(.window)` popover,

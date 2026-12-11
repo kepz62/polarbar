@@ -30,18 +30,53 @@ open-source hobby project (`0.9.0`, pre-1.0).
   registered in the U.S. and other countries and regions.
 
 ================================================================================
-2. INTEROPERABILITY & AI-ASSISTED DEVELOPMENT
+2. INTEROPERABILITY, TECHNICAL SOURCES & AI-ASSISTED DEVELOPMENT
 ================================================================================
 
 PolarBar was created as a vibe-coded (AI-assisted) personal hobby project
-without commercial backing or formal verification. It contains zero proprietary
-SDKs, zero decompiled firmware, and zero third-party Swift package dependencies,
-building only against Apple's standard macOS frameworks (SwiftUI, AppKit,
-Network, Security, CryptoKit, CoreImage, and IOKit).
+without commercial backing or formal verification. It contains zero copied
+third-party source code, zero proprietary SDKs, zero decompiled firmware, and
+zero third-party Swift package dependencies, building only against Apple's
+standard macOS frameworks (SwiftUI, AppKit, Network, Security, CryptoKit,
+CoreImage, and IOKit).
 
-The clean-room `LocalRACConnector` implementation relies on public community
-interoperability documentation describing the local-LAN JSON/Base64 `airconStat`
-wire format and CRC-16/CCITT-FALSE framing used by compatible AC Wi-Fi modules.
+PolarBar's clean-room architecture, protocol codecs, physical-safety guardrails,
+and cryptographic verification rely on public technical references documented in
+detail in ACKNOWLEDGMENTS.md, including:
+
+  - Community Wire-Protocol & Hardware Interoperability Research:
+    * Mitsubishi-WF-RAC-Integration (originally by jeatheak, maintained by
+      blues-sechseck, and contributors, MIT License —
+      https://github.com/blues-sechseck/Mitsubishi-WF-RAC-Integration &
+      https://github.com/jeatheak/Mitsubishi-WF-RAC-Integration) for local port
+      51443 JSON command envelopes, Base64 airconStat framing, TLV telemetry,
+      thermistor lookup curves, CRC-16/CCITT-FALSE, and Account Management V2
+      OTA firmware behavior.
+    * MHI-AC-Ctrl (by absalom-muc and contributors, MIT License —
+      https://github.com/absalom-muc/MHI-AC-Ctrl) for CNS serial/SPI indoor PCB
+      timing, register semantics, and fault mapping.
+    * ioBroker.mhi-wfrac (by hacki11 and contributors —
+      https://github.com/hacki11/ioBroker.mhi-wfrac) and openHAB add-on
+      community discussions (https://github.com/openhab/openhab-addons).
+
+  - Published HVAC Hardware, Refrigerant & Safety Manuals (Nominative Fair Use):
+    * Published technical, service, and wireless LAN manuals (series SRK-T-250,
+      SRK-T-255, SRK-T-329, SRK-T-359, SCM-T-264, SCM-T-307, RKW502A200*, and
+      RKZ012A106*) for setpoint envelopes, Multi-Split 4-way reversing-valve
+      dwell and conflict rules, 180-second compressor restart protection, and
+      4-slot pairing limits.
+
+  - HomeKit & IETF Open Standards:
+    * Apple HomeKit Accessory Protocol Specification (Non-Commercial Version,
+      Release R2), Apple HomeKitADK (Apache-2.0 —
+      https://github.com/apple/HomeKitADK) SRP-3072 verification vectors,
+      Homebridge fast-srp-hap (MIT — https://github.com/homebridge/fast-srp-hap),
+      and IETF RFCs 1123, 1918, 4193, 5054, 5737, 5869, 7748, 8032, 8439, 9110,
+      and 9112.
+
+None of the cited upstream authors, open-source projects, standards bodies, or
+hardware manufacturers endorse PolarBar or bear any responsibility or liability
+for PolarBar.
 
 ================================================================================
 3. PHYSICAL HVAC, ELECTRICAL & PROPERTY RISK WARNING

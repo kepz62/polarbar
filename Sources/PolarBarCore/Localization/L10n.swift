@@ -689,7 +689,23 @@ public enum L10n {
         "hint.pairing.slot_shared_cloud_and_mac": "Neuere Firmware teilt diesen Platz (1/4) zwischen Smartphone-/Cloud-App und lokalen Steuerungen wie diesem Mac. Entkoppeln lässt Ihre Handy-App unberührt.",
         "settings.units.delete_shared_slot_message": "„%@“ nutzt einen geteilten Platz. Entkoppeln & Entfernen meldet nur diesen Mac ab; Ihre Smartphone-/Cloud-App bleibt verbunden.",
         "homekit.expose_outdoor_toggle": "Außentemperatur-Sensoren an HomeKit übergeben",
-        "hint.homekit.expose_outdoor_toggle": "Standardmäßig aus, da Apple Home jedem Sensor einen Raum zuweist und Außentemperaturen sonst die Hausübersicht verzerren. Für eigenen Außenbereich aktivieren."
+        "hint.homekit.expose_outdoor_toggle": "Standardmäßig aus, da Apple Home jedem Sensor einen Raum zuweist und Außentemperaturen sonst die Hausübersicht verzerren. Für eigenen Außenbereich aktivieren.",
+        "menu.about_polarbar": "Über PolarBar",
+        "about.sources_heading": "Quellen & Danksagungen",
+        "about.sources_intro": "PolarBar ist eine eigenständige Clean-Room-Implementierung ohne kopierten Fremdcode, stützt sich jedoch auf öffentliche Interoperabilitäts-Forschung, technische Handbücher und offene Standards. Keiner der genannten Autoren, Projekte oder Hersteller unterstützt PolarBar oder übernimmt Verantwortung dafür.",
+        "about.sources_open_doc": "ACKNOWLEDGMENTS.md öffnen",
+        "hint.about.open_doc": "Öffnet das mitgelieferte Quellen- und Danksagungsdokument (ACKNOWLEDGMENTS.md).",
+        "hint.about.open_link": "Öffnet die externe Quellenangabe im Standardbrowser (%@).",
+        "about.sources.category.protocol": "Protokoll- & Firmware-Interoperabilität (Community)",
+        "about.sources.category.hardware": "Hardware-, Kältekreis- & Sicherheitsdokumentation",
+        "about.sources.category.standards": "Apple HomeKit & Offene IETF-Standards",
+        "about.source.wfrac.summary": "Community-Dokumentation für lokale Port-51443-JSON-Befehle, Base64-airconStat-Binärframes, TLV-Telemetrie, Thermistor-Kennlinien, CRC-16/CCITT-FALSE sowie OTA-Firmware V2 (apiVer 2.0, opemode 0).",
+        "about.source.mhi_ac_ctrl.summary": "Hardware- und CNS-Seriell-/SPI-Dokumentation der Innenplatinen-Register, 9600-bps-Timing-Grenzen, Abtau-/Kompressor-Statusbits und Fehlercodes.",
+        "about.source.iobroker_openhab.summary": "Gegenprüfung regionaler Innengeräte-Varianten und Firmware-Verhaltensänderungen in den ioBroker- und openHAB-Communities.",
+        "about.source.manuals.summary": "Veröffentlichte technische Handbücher für Sollwertbereiche (18–30 °C, 10 °C Frostschutz, Vacant Mode), Multi-Split-4-Wege-Ventil-Umschaltpausen (>= 4 s), 180-s-Kompressorschutz und das 4-Konten-Limit (nominative Nennung).",
+        "about.source.hap_spec.summary": "Nichtkommerzielle Spezifikation für HeaterCooler- und TemperatureSensor-Dienste, Pair-Setup, Pair-Verify, EVENT/1.0-Push und Identifizierung.",
+        "about.source.homekit_adk.summary": "Öffentliche Kryptografie-Referenznotizen, 3072-Bit-SRP-6a-Testvektoren (PAD384-M2-Beweis) und Prüfregeln für 8-stellige Setup-Codes.",
+        "about.source.ietf_rfcs.summary": "Spezifikationen für 3072-Bit-SRP-6a, HKDF-SHA-512, X25519, Ed25519, ChaCha20-Poly1305, striktes HTTP/1.1-Framing sowie private LAN-/ULA-Validierung."
     ]
 
     private static let enFallback: [String: String] = [
@@ -1190,7 +1206,23 @@ public enum L10n {
         "hint.pairing.slot_shared_cloud_and_mac": "Newer firmware shares this slot (1/4) between your phone/cloud app and local controllers like this Mac. Unpairing this Mac leaves your phone app intact.",
         "settings.units.delete_shared_slot_message": "\"%@\" uses a shared slot. Unpair & Remove signs out only this Mac; your phone/cloud app stays paired.",
         "homekit.expose_outdoor_toggle": "Expose outdoor temperature sensors to HomeKit",
-        "hint.homekit.expose_outdoor_toggle": "Off by default because Apple Home requires a room per sensor and folds outdoor temps into the home summary. Enable if you use an Outdoor room."
+        "hint.homekit.expose_outdoor_toggle": "Off by default because Apple Home requires a room per sensor and folds outdoor temps into the home summary. Enable if you use an Outdoor room.",
+        "menu.about_polarbar": "About PolarBar",
+        "about.sources_heading": "Acknowledgments & Technical Sources",
+        "about.sources_intro": "PolarBar is a clean-room Swift implementation with zero copied third-party code, built on public interoperability research, published HVAC technical manuals, and open protocol standards. None of the credited authors, projects, or manufacturers endorse PolarBar or bear any responsibility for it.",
+        "about.sources_open_doc": "Open ACKNOWLEDGMENTS.md",
+        "hint.about.open_doc": "Opens the bundled source bibliography and acknowledgments file (ACKNOWLEDGMENTS.md).",
+        "hint.about.open_link": "Opens this external reference in your default web browser (%@).",
+        "about.sources.category.protocol": "Wire Protocol & Firmware Interoperability (Community)",
+        "about.sources.category.hardware": "Hardware, Refrigerant & Safety Documentation",
+        "about.sources.category.standards": "Apple HomeKit & Open IETF Standards",
+        "about.source.wfrac.summary": "Community interoperability documentation for local port-51443 JSON envelopes, Base64 airconStat binary frames, TLV sensor tags, thermistor curves, CRC-16/CCITT-FALSE, and Account Management V2 OTA firmware.",
+        "about.source.mhi_ac_ctrl.summary": "Hardware and CNS serial/SPI bus documentation covering indoor mainboard registers, 9600 bps serial pacing constraints, defrost/compressor flags, and fault mapping.",
+        "about.source.iobroker_openhab.summary": "Cross-checking regional indoor unit variants and OTA firmware behavior across the ioBroker and openHAB smart-home communities.",
+        "about.source.manuals.summary": "Published technical and wireless manuals for setpoint windows (18–30 °C, 10 °C Frost Protection, Vacant mode), Multi-Split 4-way reversing-valve dwell (>= 4 s) and conflict standby, 180 s compressor protection, and the 4-slot pairing limit (nominative fair use).",
+        "about.source.hap_spec.summary": "Non-commercial protocol specification for HeaterCooler and TemperatureSensor services, Pair-Setup, Pair-Verify, EVENT/1.0 notifications, and accessory identify.",
+        "about.source.homekit_adk.summary": "Public cryptographic notes, 3072-bit SRP-6a verification test vectors (PAD384 M2 proof padding), and non-trivial 8-digit setup-code validation rules.",
+        "about.source.ietf_rfcs.summary": "Standards for 3072-bit SRP-6a, HKDF-SHA-512, X25519, Ed25519, ChaCha20-Poly1305 AEAD, strict HTTP/1.1 framing, and private LAN/ULA endpoint security."
     ]
 
     private static let jaFallback: [String: String] = [
@@ -1691,6 +1723,22 @@ public enum L10n {
         "hint.pairing.slot_shared_cloud_and_mac": "新しいファームウェアではこの1枠（1/4）をスマホ／クラウドアプリとこのMacで共有します。このMacを解除してもスマホアプリは維持されます。",
         "settings.units.delete_shared_slot_message": "「%@」は共有スロットを使用しています。「ペアリング解除して削除」はこのMacのみ解除し、スマホ／クラウドアプリは維持されます。",
         "homekit.expose_outdoor_toggle": "外気温センサーをHomeKitに公開する",
-        "hint.homekit.expose_outdoor_toggle": "Apple「ホーム」では全センサーに部屋割当が必須で外気温が室温集計に混ざるため標準ではオフです。屋外部屋を使う場合にオンにしてください。"
+        "hint.homekit.expose_outdoor_toggle": "Apple「ホーム」では全センサーに部屋割当が必須で外気温が室温集計に混ざるため標準ではオフです。屋外部屋を使う場合にオンにしてください。",
+        "menu.about_polarbar": "PolarBarについて",
+        "about.sources_heading": "謝辞・技術資料の出典",
+        "about.sources_intro": "PolarBarは第三者のソースコードを含まないクリーンルーム実装ですが、公開されている相互運用性調査、技術マニュアル、オープン標準に基づいています。記載された著者・プロジェクト・メーカーはPolarBarを公認・推奨しておらず、一切の責任を負いません。",
+        "about.sources_open_doc": "ACKNOWLEDGMENTS.md を開く",
+        "hint.about.open_doc": "同梱されている出典・謝辞ドキュメント（ACKNOWLEDGMENTS.md）を開きます。",
+        "hint.about.open_link": "デフォルトのWebブラウザで外部の出典リンク（%@）を開きます。",
+        "about.sources.category.protocol": "通信プロトコル・ファームウェア相互運用性（コミュニティ）",
+        "about.sources.category.hardware": "ハードウェア・冷媒回路・安全仕様資料",
+        "about.sources.category.standards": "Apple HomeKit・IETFオープン標準規格",
+        "about.source.wfrac.summary": "ローカルポート51443のJSONコマンド、Base64 airconStatバイナリ構造、TLVセンサーテレメトリ、サーミスタ変換表、CRC-16/CCITT-FALSE、およびOTAファームウェアV2仕様に関するコミュニティ調査資料。",
+        "about.source.mhi_ac_ctrl.summary": "室内機基板のCNSシリアル／SPI通信仕様、9600 bps通信間隔の制約、霜取・コンプレッサー状態フラグおよびエラーコード対応のハードウェア資料。",
+        "about.source.iobroker_openhab.summary": "ioBrokerおよびopenHABコミュニティにおける各地域の室内機モデル差分とOTAファームウェア挙動の照合知見。",
+        "about.source.manuals.summary": "設定温度範囲（18〜30 °C、10 °C凍結防止、不在時モード）、マルチスプリット四方弁切替待機（4秒以上）とモード競合保護、180秒コンプレッサー再起動保護、4台登録上限に関する公開技術・取扱説明書（名目上の公正利用）。",
+        "about.source.hap_spec.summary": "HeaterCoolerおよびTemperatureSensorサービス、Pair-Setup、Pair-Verify、EVENT/1.0通知、アクセサリ識別の非商用プロトコル仕様書。",
+        "about.source.homekit_adk.summary": "公開暗号仕様ドキュメント、3072ビットSRP-6a検証テストベクター（PAD384 M2証明パディング）、および8桁設定コード検証規則。",
+        "about.source.ietf_rfcs.summary": "3072ビットSRP-6a、HKDF-SHA-512、X25519、Ed25519、ChaCha20-Poly1305 AEAD、厳格なHTTP/1.1フレーミング、プライベートLAN／ULA検証の標準規格。"
     ]
 }

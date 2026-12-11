@@ -185,8 +185,21 @@ Compatible Wi-Fi modules store **at most 4 controller accounts** in non-volatile
 
 ---
 
+## Acknowledgments & Technical Sources
+
+PolarBar is a clean-room Swift implementation with zero third-party code dependencies, built on public interoperability research, published HVAC engineering documentation, and open protocol standards (none of which endorse or are affiliated with PolarBar):
+
+- **Local Wire Protocol & Firmware Interoperability:** [`Mitsubishi-WF-RAC-Integration`](https://github.com/blues-sechseck/Mitsubishi-WF-RAC-Integration) (originally by [`jeatheak`](https://github.com/jeatheak), maintained by [`blues-sechseck`](https://github.com/blues-sechseck), and contributors), [`MHI-AC-Ctrl`](https://github.com/absalom-muc/MHI-AC-Ctrl) (by [`absalom-muc`](https://github.com/absalom-muc) and contributors), [`ioBroker.mhi-wfrac`](https://github.com/hacki11/ioBroker.mhi-wfrac) (by [`hacki11`](https://github.com/hacki11)), and the [`openhab-addons`](https://github.com/openhab/openhab-addons) community.
+- **Physical HVAC, Refrigerant & Safety Limits:** Published technical, service, and wireless interface manuals (`SRK-T-250/255/329/359`, `SCM-T-264/307`, `RKW502A200*`/`RKZ012A106*`) via [MHI Thermal Systems](https://www.mhi-mth.co.jp/en/products/detail/room_air-conditioner.html), [MHIAE](https://mhiae.com/), and [S-Klima](https://www.s-klima.de/).
+- **Apple HomeKit & Cryptographic Standards:** Apple *HomeKit Accessory Protocol Specification (Non-Commercial Version, Release R2)*, [`apple/HomeKitADK`](https://github.com/apple/HomeKitADK) SRP-3072 test vectors, [`homebridge/fast-srp-hap`](https://github.com/homebridge/fast-srp-hap), and IETF RFCs ([5054](https://www.rfc-editor.org/rfc/rfc5054), [5869](https://www.rfc-editor.org/rfc/rfc5869), [7748](https://www.rfc-editor.org/rfc/rfc7748), [8032](https://www.rfc-editor.org/rfc/rfc8032), [8439](https://www.rfc-editor.org/rfc/rfc8439), [9110](https://www.rfc-editor.org/rfc/rfc9110)/[9112](https://www.rfc-editor.org/rfc/rfc9112), [1918](https://www.rfc-editor.org/rfc/rfc1918)/[4193](https://www.rfc-editor.org/rfc/rfc4193)/[5737](https://www.rfc-editor.org/rfc/rfc5737)).
+
+See **[ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md)** and **[NOTICE](NOTICE)** for the complete bibliography and attribution notices.
+
+---
+
 ## Contributing, Agent Guidelines & Security
 
+- Full source attributions and technical bibliography: [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md)
 - Contribution workflow and synthetic-test rules: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Mandatory architecture, safety, and privacy guardrails for AI coding agents: [AGENTS.md](AGENTS.md)
 - Security and physical-safety reporting: [SECURITY.md](SECURITY.md)

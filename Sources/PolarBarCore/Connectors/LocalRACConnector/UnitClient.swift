@@ -14,6 +14,11 @@
 //       never poisoned by external lock rejections (result: 2).
 //     * `applyMutations` reuses snapshots < 8.0 s old (1-call fast path) and
 //       applies each UI step via `ACState.applyingUserMutation`.
+//
+// Clean-Room Interoperability References (see ACKNOWLEDGMENTS.md):
+//   - Port-51443 JSON command envelopes, V1/V2 pairing semantics, and `CNS`
+//     serial pacing grounded in `Mitsubishi-WF-RAC-Integration` (`jeatheak`,
+//     `blues-sechseck`), `MHI-AC-Ctrl` (`absalom-muc`), and SRK-T / RKW manuals.
 // ============================================================================
 
 import Foundation

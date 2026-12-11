@@ -4,7 +4,9 @@
 //
 // Maps raw 8-bit unsigned ADC sensor values (0...255) reported inside
 // `getAirconStat` TLV telemetry segments (tags `0x80 0x20` and `0x80 0x10`)
-// to physical degrees Celsius (°C). Verified against live WF-RAC hardware.
+// to physical degrees Celsius (°C). Verified against live WF-RAC hardware,
+// published SRK-T / SCM-T thermistor curves, and community `WF-RAC` research
+// (`Mitsubishi-WF-RAC-Integration`, see ACKNOWLEDGMENTS.md).
 // ============================================================================
 
 import Foundation

@@ -146,6 +146,13 @@ public protocol ACDeviceConnector: Sendable {
         pinStore: TLSPinStore?,
         logger: DiagnosticLogger
     ) async -> [DiscoveredDevice]
+
+    /// External protocol, firmware, and hardware-safety references credited by this connector.
+    var sourceAttributions: [SourceAttribution] { get }
+}
+
+public extension ACDeviceConnector {
+    var sourceAttributions: [SourceAttribution] { [] }
 }
 
 /// Thread-safe registry of available `ACDeviceConnector` implementations.

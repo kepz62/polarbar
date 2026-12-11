@@ -98,4 +98,81 @@ public struct LocalRACConnector: ACDeviceConnector, Sendable {
             port: port ?? defaultPort
         )
     }
+
+    public var sourceAttributions: [SourceAttribution] {
+        [
+            SourceAttribution(
+                id: "mitsubishi-wf-rac-integration",
+                category: .protocolAndFirmware,
+                title: "Mitsubishi-WF-RAC-Integration",
+                authorsOrIssuer: "jeatheak · blues-sechseck & Contributors",
+                licenseOrKindBadge: "MIT",
+                summaryLocalizationKey: "about.source.wfrac.summary",
+                links: [
+                    SourceAttributionLink(
+                        label: "blues-sechseck/Mitsubishi-WF-RAC-Integration",
+                        url: URL(string: "https://github.com/blues-sechseck/Mitsubishi-WF-RAC-Integration")!
+                    ),
+                    SourceAttributionLink(
+                        label: "jeatheak/Mitsubishi-WF-RAC-Integration",
+                        url: URL(string: "https://github.com/jeatheak/Mitsubishi-WF-RAC-Integration")!
+                    )
+                ]
+            ),
+            SourceAttribution(
+                id: "mhi-ac-ctrl",
+                category: .protocolAndFirmware,
+                title: "MHI-AC-Ctrl",
+                authorsOrIssuer: "absalom-muc & Contributors",
+                licenseOrKindBadge: "MIT",
+                summaryLocalizationKey: "about.source.mhi_ac_ctrl.summary",
+                links: [
+                    SourceAttributionLink(
+                        label: "absalom-muc/MHI-AC-Ctrl",
+                        url: URL(string: "https://github.com/absalom-muc/MHI-AC-Ctrl")!
+                    )
+                ]
+            ),
+            SourceAttribution(
+                id: "iobroker-openhab-wfrac",
+                category: .protocolAndFirmware,
+                title: "ioBroker.mhi-wfrac & openHAB Smart M-Air Communities",
+                authorsOrIssuer: "hacki11 · openHAB Contributors",
+                licenseOrKindBadge: "OSS",
+                summaryLocalizationKey: "about.source.iobroker_openhab.summary",
+                links: [
+                    SourceAttributionLink(
+                        label: "hacki11/ioBroker.mhi-wfrac",
+                        url: URL(string: "https://github.com/hacki11/ioBroker.mhi-wfrac")!
+                    ),
+                    SourceAttributionLink(
+                        label: "openhab/openhab-addons",
+                        url: URL(string: "https://github.com/openhab/openhab-addons")!
+                    )
+                ]
+            ),
+            SourceAttribution(
+                id: "published-hvac-technical-manuals",
+                category: .hardwareAndSafety,
+                title: "SRK-T-250/255/329/359 · SCM-T-264/307 · RKW502A200* / RKZ012A106*",
+                authorsOrIssuer: "MHI Thermal Systems · MHIAE · S-Klima",
+                licenseOrKindBadge: "Tech Docs",
+                summaryLocalizationKey: "about.source.manuals.summary",
+                links: [
+                    SourceAttributionLink(
+                        label: "mhi-mth.co.jp",
+                        url: URL(string: "https://www.mhi-mth.co.jp/en/products/detail/room_air-conditioner.html")!
+                    ),
+                    SourceAttributionLink(
+                        label: "mhiae.com",
+                        url: URL(string: "https://mhiae.com/")!
+                    ),
+                    SourceAttributionLink(
+                        label: "s-klima.de",
+                        url: URL(string: "https://www.s-klima.de/")!
+                    )
+                ]
+            )
+        ]
+    }
 }

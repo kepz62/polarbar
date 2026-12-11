@@ -96,6 +96,13 @@ public enum CLIArgumentParser {
       Apple Inc. Provided "AS IS" without warranty. Controlling physical HVAC
       equipment carries hardware, electrical, fire, and property risks. Use at
       your own risk.
+
+    CREDITS & SOURCES:
+      Clean-room implementation informed by Mitsubishi-WF-RAC-Integration
+      (jeatheak, blues-sechseck), MHI-AC-Ctrl (absalom-muc), ioBroker.mhi-wfrac
+      (hacki11) & openHAB communities, published SRK-T/SCM-T/RKW technical
+      manuals, Apple HAP-IP R2 & HomeKitADK, and IETF RFCs. See ACKNOWLEDGMENTS.md
+      and NOTICE for full citations (upstream authors do not endorse PolarBar).
     """
 
     /// Strict decimal temperature regex rejecting hex floats, signs, exponents, NaN, Inf, and commas.

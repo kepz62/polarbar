@@ -17,16 +17,8 @@ import PolarBarCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-private enum SettingsTab: Hashable {
-    case units
-    case general
-    case pairing
-    case homeKit
-    case about
-}
-
 private final class SettingsUIState: ObservableObject {
-    @Published var selectedTab: SettingsTab = .units
+    @Published var selectedTab: SettingsTabID = .units
     @Published var showingAddSheet = false
     @Published var prefillDiscoveryDevice: DiscoveredDevice?
     @Published var editingUnit: ACUnitConfig?
@@ -65,6 +57,19 @@ public struct SettingsView: View {
         }
         .navigationTitle(L10n.settingsTitle)
         .environment(\.locale, appModel.effectiveLocale)
+        .onAppear {
+            consumeRequestedSettingsTabIfNeeded()
+        }
+        .onChange(of: appModel.requestedSettingsTab) { _, _ in
+            consumeRequestedSettingsTabIfNeeded()
+        }
+    }
+
+    private func consumeRequestedSettingsTabIfNeeded() {
+        if let requested = appModel.requestedSettingsTab {
+            uiState.selectedTab = requested
+            appModel.requestedSettingsTab = nil
+        }
     }
 
     private var settingsTabsContent: some View {
@@ -73,31 +78,31 @@ public struct SettingsView: View {
                 .tabItem {
                     Label(L10n.string("settings.tab.units"), systemImage: "air.conditioner.horizontal")
                 }
-                .tag(SettingsTab.units)
+                .tag(SettingsTabID.units)
 
             generalTab
                 .tabItem {
                     Label(L10n.string("settings.tab.general"), systemImage: "slider.horizontal.3")
                 }
-                .tag(SettingsTab.general)
+                .tag(SettingsTabID.general)
 
             pairingTab
                 .tabItem {
                     Label(L10n.string("settings.tab.pairing"), systemImage: "lock.shield")
                 }
-                .tag(SettingsTab.pairing)
+                .tag(SettingsTabID.pairing)
 
             HomeKitSettingsTabView(appModel: appModel)
                 .tabItem {
                     Label(L10n.string("settings.tab.homekit"), systemImage: "homekit")
                 }
-                .tag(SettingsTab.homeKit)
+                .tag(SettingsTabID.homeKit)
 
             aboutTab
                 .tabItem {
                     Label(L10n.string("settings.tab.about"), systemImage: "info.circle")
                 }
-                .tag(SettingsTab.about)
+                .tag(SettingsTabID.about)
         }
         .padding(16)
         .sheet(isPresented: $uiState.showingAddSheet) {
@@ -775,10 +780,126 @@ public struct SettingsView: View {
                         .fill(Color(nsColor: .controlBackgroundColor))
                 )
 
+                sourcesAttributionCard
+
                 LegalDisclaimerSectionsView()
             }
             .padding(.vertical, 4)
         }
+    }
+
+    private var sourcesAttributionCard: some View {
+        let bundledDocURL = Bundle.main.url(forResource: "ACKNOWLEDGMENTS", withExtension: "md")
+        let sections = SourceAttributionCatalog.sections(registry: .shared)
+
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 8) {
+                Image(systemName: "books.vertical.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.accentColor)
+                Text(L10n.string("about.sources_heading"))
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                if let bundledDocURL {
+                    Button(L10n.string("about.sources_open_doc")) {
+                        NSWorkspace.shared.open(bundledDocURL)
+                    }
+                    .controlSize(.small)
+                    .hoverHint(L10n.string("hint.about.open_doc"))
+                }
+            }
+
+            Text(L10n.string("about.sources_intro"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            ForEach(sections, id: \.category.id) { section in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L10n.string(section.category.titleLocalizationKey))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .padding(.top, 2)
+
+                    ForEach(section.items) { item in
+                        sourceAttributionRow(item)
+                    }
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor))
+        )
+    }
+
+    private func sourceAttributionRow(_ item: SourceAttribution) -> some View {
+        let totalLinkChars = item.links.reduce(0) { $0 + $1.label.count }
+        let stackLinksVertically = item.links.count > 1 && totalLinkChars > 52
+
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(verbatim: item.title)
+                    .font(.caption.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 6)
+                Text(verbatim: item.licenseOrKindBadge)
+                    .font(.system(.caption2, design: .monospaced).weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(
+                        Capsule(style: .continuous)
+                            .fill(Color.primary.opacity(0.06))
+                    )
+            }
+
+            Text(verbatim: item.authorsOrIssuer)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+
+            Text(L10n.string(item.summaryLocalizationKey))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if !item.links.isEmpty {
+                if stackLinksVertically {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(item.links) { link in
+                            sourceLinkView(link)
+                        }
+                    }
+                    .padding(.top, 2)
+                } else {
+                    HStack(spacing: 12) {
+                        ForEach(item.links) { link in
+                            sourceLinkView(link)
+                        }
+                    }
+                    .padding(.top, 2)
+                }
+            }
+        }
+        .padding(9)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.primary.opacity(0.035))
+        )
+    }
+
+    private func sourceLinkView(_ link: SourceAttributionLink) -> some View {
+        Link(destination: link.url) {
+            HStack(spacing: 4) {
+                Image(systemName: "arrow.up.right.square")
+                Text(verbatim: link.label)
+            }
+            .font(.caption2.monospaced())
+        }
+        .hoverHint(L10n.format("hint.about.open_link", link.url.absoluteString))
     }
 
     private func importConfigViaPanel() {
